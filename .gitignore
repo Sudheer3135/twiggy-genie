@@ -1,0 +1,26 @@
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+
+# secrets and local state
+.env*
+!.env.example
+.secrets/
+.amplify/
+amplify.local.json
+
+# downloaded dataset and private notes
+/data/raw/
+/private/
+Twiggy_Genie_Master_Prompt*
+
+/amplify.local.json
+
+# generated from the official dataset
+/seed.sql
