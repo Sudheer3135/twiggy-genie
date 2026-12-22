@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 
 const url = process.env.AMPLIFY_BACKEND_URL;
 const key = process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY;
-const TABLES = ["users", "tokens", "carts", "cart_lines", "confirmations", "orders", "order_lines", "dishes", "restaurants", "rate_limits"];
+const TABLES = ["users", "tokens", "carts", "cart_lines", "confirmations", "orders", "order_lines", "dishes", "restaurants", "rate_limits", "conversations"];
 
 it.skipIf(!url || !key)("hides every business table from visitors and signed-in users", async () => {
   const base = { apikey: key!, "Content-Type": "application/json" };

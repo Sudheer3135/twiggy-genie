@@ -1,5 +1,6 @@
 // Typed view of migrations/*.sql for Drizzle queries. The SQL files are the only schema history.
 import { boolean, doublePrecision, integer, jsonb, pgSchema, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import type { ConversationState } from "../agent/state.ts";
 import type { BillSnapshot } from "../commerce/types.ts";
 import type { Allergen, Diet, VegType } from "../policy/policy.ts";
 
@@ -104,3 +105,11 @@ export const orderLines = commerce.table("order_lines", {
   unitPrice: integer("unit_price").notNull(),
   quantity: integer().notNull(),
 }, (t) => [primaryKey({ columns: [t.orderId, t.dishId] })]);
+
+export const conversations = commerce.table("conversations", {
+  id: uuid().primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull(),
+  state: jsonb().$type<ConversationState>().notNull(),
+  busyUntil: at("busy_until"),
+  updatedAt: at("updated_at").notNull().defaultNow(),
+});

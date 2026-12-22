@@ -16,6 +16,7 @@
     "test:http": "vitest run --project http",
     "test:db": "vitest run --project db",
     "smoke": "node scripts/mcp-smoke.ts",
+    "chat": "node scripts/chat.ts",
     "test:browser": "playwright test",
     "lint": "biome lint --error-on-warnings ."
   },
@@ -24,6 +25,7 @@
     "@aws-amplifygen3/backend-client-js": "^1.0.0",
     "@aws-amplifygen3/db-js": "^1.0.0",
     "@aws-amplifygen3/postgrest-js": "^1.0.0",
+    "@google/genai": "^3.12.0",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "drizzle-orm": "^0.45.4",
     "next": "^16.5.3",

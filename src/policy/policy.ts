@@ -19,6 +19,9 @@ const ALIASES: Record<string, Allergen[]> = {
   prawn: ["shellfish"], prawns: ["shellfish"], shrimp: ["shellfish"], crab: ["shellfish"], lobster: ["shellfish"],
 };
 
+// Every word we understand, used to read "no peanuts" from chat.
+export const ALLERGEN_WORDS: string[] = [...ALLERGENS, ...Object.keys(ALIASES)];
+
 export function normalizeAllergens(words: string[]): Allergen[] {
   const found = new Set<Allergen>();
   for (const word of words) {
