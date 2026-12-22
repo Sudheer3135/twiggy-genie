@@ -27,8 +27,8 @@ export function normalizeAllergens(words: string[]): Allergen[] {
       ? [key as Allergen]
       : Object.hasOwn(ALIASES, key) ? ALIASES[key] : undefined;
     // Ignoring an unknown allergen would be dangerous, so we refuse it loudly.
-    if (!matches) throw new AppError("INVALID_INPUT", "Unknown allergen. Use one of: " + ALLERGENS.join(", "));
-    matches.forEach((match) => found.add(match));
+    if (!matches) throw new AppError("INVALID_INPUT", `Unknown allergen. Use one of: ${ALLERGENS.join(", ")}`);
+    for (const match of matches) found.add(match);
   }
   return [...found].sort();
 }

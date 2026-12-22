@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { createEvalUser, saveWebProfile } from "../../src/auth/profile.ts";
-import { addToCart } from "../../src/commerce/cart.ts";
+import { changeCart } from "../../src/commerce/cart.ts";
 import { placeOrder, previewOrder } from "../../src/commerce/checkout.ts";
 import { closeDb, getDb } from "../../src/db/client.ts";
 import { confirmations, dishes, orders, restaurants, tokens } from "../../src/db/schema.ts";
@@ -16,7 +16,7 @@ afterAll(closeDb);
 const profile = { diet: "veg" as const, allergens: [], city: "Bengaluru" as const };
 async function previewed() {
   const user = await createEvalUser(profile);
-  await addToCart(user.id, "D0001", 1);
+  await changeCart(user.id, { action: "add", dish_id: "D0001" });
   return { user, id: (await previewOrder(user.id)).confirmation_id };
 }
 const orderCount = async (userId: string) =>
@@ -57,7 +57,7 @@ it("refuses an expired bill", async () => {
 it("refuses when the profile changes after the bill", async () => {
   const subject = `test-${crypto.randomUUID()}`;
   const user = await saveWebProfile(subject, profile);
-  await addToCart(user.id, "D0001", 1);
+  await changeCart(user.id, { action: "add", dish_id: "D0001" });
   const { confirmation_id } = await previewOrder(user.id);
   await saveWebProfile(subject, { ...profile, diet: "jain" });
   await expect(placeOrder(user.id, confirmation_id)).rejects.toMatchObject({ code: "STALE_PREVIEW" });

@@ -70,8 +70,8 @@ export default function Home() {
           <label className="block">Password (12 or more characters)
             <input className={field} name="password" type="password" minLength={12} required /></label>
           <div className="flex gap-3">
-            <button className={button} name="action" value="login" disabled={busy}>Log in</button>
-            <button className={button} name="action" value="signup" disabled={busy}>Create account</button>
+            <button type="submit" className={button} name="action" value="login" disabled={busy}>Log in</button>
+            <button type="submit" className={button} name="action" value="signup" disabled={busy}>Create account</button>
           </div>
         </form>
       )}
@@ -91,9 +91,9 @@ export default function Home() {
             <label className="block">Budget per order in ₹ (empty means no limit)
               <input className={field} name="budget" type="number" min={1} max={100000} defaultValue={profile?.budget ?? ""} /></label>
             {profile?.location_estimated && <p>Delivery times use the centre of {profile.city} as your location.</p>}
-            <button className={button} disabled={busy}>Save profile</button>
+            <button type="submit" className={button} disabled={busy}>Save profile</button>
           </form>
-          <button className="mt-6 underline" disabled={busy}
+          <button type="button" className="mt-6 underline" disabled={busy}
             onClick={() => void run(() => send("POST", "/api/auth/logout"), "Logged out.")}>Log out</button>
         </>
       )}

@@ -5,6 +5,7 @@ flowchart LR
   Inspector[External MCP client] -->|bearer token| MCP["/mcp"]
   Browser -->|HTTP-only cookie| Me["/api/auth, /api/me"]
   Eval[Evaluator] --> Token["/api/eval/token"]
+  Rest["REST /api/cart, /api/orders"] --> Commerce
   Chat["Genie chat (planned)"] -.->|MCP client| MCP
   MCP --> Commerce[Commerce services] --> Policy[Policy rules]
   Commerce --> DB[(Postgres, private commerce schema)]
@@ -20,7 +21,9 @@ One Next.js app, one Postgres database. The MCP layer only checks input and form
 | Diet and allergy rules | `src/policy/policy.ts` |
 | Distance and ETA | `src/catalog/geo.ts` |
 | Cart | `src/commerce/cart.ts` |
+| Search and ranking | `src/catalog/search.ts` |
 | Bill and checkout | `src/commerce/checkout.ts` |
+| Tracking and cancellation | `src/commerce/orders.ts` |
 | Tokens and accounts | `src/auth/` |
 | MCP tools and route | `src/mcp/server.ts`, `app/mcp/route.ts` |
 | Tables | `migrations/` |
@@ -55,6 +58,11 @@ sequenceDiagram
 
 All of this is one transaction. With simultaneous calls, the second waits for the lock and then finds the confirmation
 already used. A unique constraint on `orders.confirmation_digest` is the backup.
+
+## Tracking
+
+No timer runs in the background. The status is calculated from `placed_at` and the database clock, so restarts lose nothing.
+Cancelling is one conditional `UPDATE`, so the time check and the change cannot be split by another request.
 
 ## Trade-offs
 

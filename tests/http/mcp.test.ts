@@ -24,8 +24,8 @@ it("answers 405 to GET, as the MCP spec allows for a stateless server", async ()
 
 it("lists tools with input and output schemas", async () => {
   const { tools } = await (await newClient()).listTools();
-  expect(tools.map((tool) => tool.name)).toEqual(
-    expect.arrayContaining(["get_menu", "add_to_cart", "view_cart", "preview_order", "place_order"]));
+  expect(tools.map((tool) => tool.name).sort()).toEqual(["add_to_cart", "cancel_order", "get_menu", "place_order",
+    "preview_order", "search_restaurants", "track_order", "view_cart"]);
   expect(tools.every((tool) => tool.inputSchema && tool.outputSchema)).toBe(true);
 });
 

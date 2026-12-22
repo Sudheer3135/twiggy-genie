@@ -1,13 +1,12 @@
-import { asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import type { User } from "../auth/tokens.ts";
 import { etaMinutes, travelMinutes } from "../catalog/geo.ts";
 import { getDb, type Tx } from "../db/client.ts";
 import { cartLines, carts, dishes, restaurants, users } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { assertAllowed } from "../policy/policy.ts";
+import { MAX_QUANTITY, type CartChange } from "./inputs.ts";
 import type { CartLine, CartView } from "./types.ts";
-
-export const MAX_QUANTITY = 50;
 
 // Locks this user's cart row until the transaction ends, so two requests cannot interleave.
 // The profile is read again here: the copy from login time may already be old.
@@ -62,28 +61,49 @@ export async function viewCart(user: User): Promise<CartView> {
   return (await getDb()).transaction(async (tx) => (await loadCart(tx, user)).view);
 }
 
-// Any refusal below throws, which rolls the transaction back and leaves the cart untouched.
-export async function addToCart(userId: string, dishId: string, quantity: number): Promise<CartView> {
+// Adds, sets, removes or swaps one line. Any refusal throws, which rolls back and leaves the cart untouched.
+export async function changeCart(userId: string, change: CartChange): Promise<CartView> {
+  const { action, dish_id: dishId, replace_dish_id: oldId } = change;
   return (await getDb()).transaction(async (tx) => {
-    const { cart, user } = await lockCart(tx, userId);
-    const [dish] = await tx.select().from(dishes).where(eq(dishes.id, dishId));
-    if (!dish) throw new AppError("NOT_FOUND", "Dish not found.", { dish_id: dishId });
+    const { user } = await lockCart(tx, userId);
+    const before = (await loadCart(tx, user)).view;
+    const lineOf = (id: string) => before.lines.find((line) => line.dish_id === id)?.quantity ?? 0;
+    const lineIs = (id: string) => and(eq(cartLines.userId, userId), eq(cartLines.dishId, id));
 
-    const before = await loadCart(tx, user);
-    if (before.view.restaurant && before.view.restaurant.id !== dish.restaurantId) {
-      throw new AppError("RESTAURANT_CONFLICT",
-        `Your cart already has items from ${before.view.restaurant.name}. One order can use one restaurant.`);
+    const mustExist = action === "replace" ? oldId! : action === "add" ? null : dishId;
+    if (mustExist && lineOf(mustExist) === 0) {
+      throw new AppError("NOT_FOUND", "That dish is not in your cart.", { dish_id: mustExist });
     }
-    const wanted = quantity + (before.view.lines.find((line) => line.dish_id === dishId)?.quantity ?? 0);
-    if (wanted > MAX_QUANTITY) throw new AppError("QUANTITY_LIMIT", `At most ${MAX_QUANTITY} of one dish per order.`);
 
-    await tx.insert(cartLines).values({ userId, dishId, quantity: wanted })
-      .onConflictDoUpdate({ target: [cartLines.userId, cartLines.dishId], set: { quantity: wanted } });
-    await tx.update(carts).set({ restaurantId: dish.restaurantId, revision: sql`${carts.revision} + 1` })
-      .where(eq(carts.userId, cart.userId));
+    let restaurantId: string | null = before.restaurant?.id ?? null;
+    if (action === "remove") {
+      await tx.delete(cartLines).where(lineIs(dishId));
+      if (before.lines.length === 1) restaurantId = null;
+    } else {
+      const [dish] = await tx.select().from(dishes).where(eq(dishes.id, dishId));
+      if (!dish) throw new AppError("NOT_FOUND", "Dish not found.", { dish_id: dishId });
+      // Swapping the only line may move to another restaurant. Otherwise one cart means one restaurant.
+      const swapsOnlyLine = action === "replace" && before.lines.length === 1;
+      if (before.restaurant && before.restaurant.id !== dish.restaurantId && !swapsOnlyLine) {
+        throw new AppError("RESTAURANT_CONFLICT",
+          `Your cart already has items from ${before.restaurant.name}. One order can use one restaurant.`);
+      }
+      restaurantId = dish.restaurantId;
+      const quantity = action === "set" ? change.quantity!
+        : action === "add" ? lineOf(dishId) + (change.quantity ?? 1)
+        : lineOf(dishId) + (change.quantity ?? lineOf(oldId!));
+      if (quantity > MAX_QUANTITY) throw new AppError("QUANTITY_LIMIT", `At most ${MAX_QUANTITY} of one dish per order.`);
+      if (action === "replace") await tx.delete(cartLines).where(lineIs(oldId!));
+      await tx.insert(cartLines).values({ userId, dishId, quantity })
+        .onConflictDoUpdate({ target: [cartLines.userId, cartLines.dishId], set: { quantity } });
+    }
+    await tx.update(carts).set({ restaurantId, revision: sql`${carts.revision} + 1` }).where(eq(carts.userId, userId));
 
     const after = await loadCart(tx, user);
-    assertCartAllowed(user, after);
+    // Taking food out is always allowed, even if the cart is over a budget that was lowered later.
+    // Preview and checkout still run every rule.
+    const onlyShrinks = action === "remove" || (action === "set" && change.quantity! <= lineOf(dishId));
+    if (!onlyShrinks) assertCartAllowed(user, after);
     return after.view;
   });
 }

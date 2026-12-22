@@ -83,7 +83,7 @@ export async function placeOrder(userId: string, confirmationId: string, secondC
       }
     }
 
-    const orderId = "ORD-" + randomBytes(9).toString("hex").toUpperCase();
+    const orderId = `ORD-${randomBytes(9).toString("hex").toUpperCase()}`;
     await tx.update(confirmations).set({ consumedAt: new Date() }).where(eq(confirmations.digest, key));
     await tx.insert(orders).values({
       id: orderId, userId, confirmationDigest: key, restaurantId: bill.restaurant_id,

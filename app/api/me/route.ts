@@ -1,6 +1,7 @@
 import { findWebUser, profileInput, publicProfile, saveWebProfile } from "@/src/auth/profile.ts";
 import { requireWebSubject } from "@/src/auth/webSession.ts";
-import { assertSameOrigin, errorResponse, readJson } from "@/src/http.ts";
+import { assertSameOrigin } from "@/src/auth/sameOrigin.ts";
+import { errorResponse, readJson } from "@/src/http.ts";
 
 export const dynamic = "force-dynamic";
 const noStore = { headers: { "Cache-Control": "no-store" } };

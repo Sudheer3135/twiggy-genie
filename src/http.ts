@@ -1,9 +1,12 @@
 // Shared helpers for route handlers: JSON parsing, CSRF check and safe error replies.
 import { z } from "zod";
+import { requireUser } from "./auth/requireUser.ts";
+import type { User } from "./auth/tokens.ts";
 import { AppError, type ErrorCode } from "./errors.ts";
+import { limitUser } from "./rateLimit.ts";
 
 const STATUS: Partial<Record<ErrorCode, number>> = {
-  UNAUTHORIZED: 401, AUTH_FAILED: 401, FORBIDDEN_ORIGIN: 403, INVALID_INPUT: 400, NOT_FOUND: 404,
+  UNAUTHORIZED: 401, AUTH_FAILED: 401, FORBIDDEN_ORIGIN: 403, INVALID_INPUT: 400, NOT_FOUND: 404, RATE_LIMITED: 429,
 };
 
 export function errorResponse(error: unknown): Response {
@@ -19,6 +22,12 @@ export function errorResponse(error: unknown): Response {
     { status: 500, headers });
 }
 
+export function validate<T extends z.ZodType>(schema: T, value: unknown): z.output<T> {
+  const parsed = schema.safeParse(value);
+  if (!parsed.success) throw new AppError("INVALID_INPUT", z.prettifyError(parsed.error));
+  return parsed.data;
+}
+
 export async function readJson<T extends z.ZodType>(request: Request, schema: T): Promise<z.output<T>> {
   let body: unknown;
   try {
@@ -26,18 +35,32 @@ export async function readJson<T extends z.ZodType>(request: Request, schema: T)
   } catch {
     throw new AppError("INVALID_INPUT", "The body must be valid JSON.");
   }
-  const parsed = schema.safeParse(body);
-  if (!parsed.success) throw new AppError("INVALID_INPUT", z.prettifyError(parsed.error));
-  return parsed.data;
+  return validate(schema, body);
 }
 
-// Cookies are sent automatically by browsers, so cookie-based writes must come from our own page.
-export function assertSameOrigin(request: Request): void {
-  const origin = request.headers.get("origin");
-  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
-  let originHost: string | undefined;
-  try {
-    originHost = origin ? new URL(origin).host : undefined;
-  } catch { /* "null" or a broken value: treated as foreign below */ }
-  if (!originHost || originHost !== host) throw new AppError("FORBIDDEN_ORIGIN", "This request must come from the Twiggy Genie site.");
+const TEXT_FIELDS = new Set(["query", "city", "cuisine"]);
+
+// Query strings are always text, so turn numbers, true/false and comma lists into real values first.
+export function parseQuery<T extends z.ZodType>(request: Request, schema: T): z.output<T> {
+  const values: Record<string, unknown> = {};
+  for (const [key, value] of new URL(request.url).searchParams) {
+    if (TEXT_FIELDS.has(key)) values[key] = value;
+    else if (key === "exclude_allergens") values[key] = value.split(",").filter(Boolean);
+    else if (value === "true" || value === "false") values[key] = value === "true";
+    else values[key] = value.trim() === "" ? value : Number(value);
+  }
+  return validate(schema, values);
+}
+
+// Wraps a signed-in REST route: finds the user, limits the rate, and turns errors into safe replies.
+export function withUser<C>(work: (user: User, request: Request, context: C) => Promise<object>) {
+  return async (request: Request, context: C): Promise<Response> => {
+    try {
+      const user = await requireUser(request);
+      await limitUser(user.id);
+      return Response.json(await work(user, request, context), { headers: { "Cache-Control": "no-store" } });
+    } catch (error) {
+      return errorResponse(error);
+    }
+  };
 }

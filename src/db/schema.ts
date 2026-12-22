@@ -91,6 +91,12 @@ export const orders = commerce.table("orders", {
   cancelledAt: at("cancelled_at"),
 });
 
+export const rateLimits = commerce.table("rate_limits", {
+  key: text().notNull(),
+  windowStart: at("window_start").notNull(),
+  count: integer().notNull(),
+}, (t) => [primaryKey({ columns: [t.key, t.windowStart] })]);
+
 export const orderLines = commerce.table("order_lines", {
   orderId: text("order_id").notNull(),
   dishId: text("dish_id").notNull(),

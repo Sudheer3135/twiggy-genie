@@ -11,9 +11,9 @@ Orders and deliveries are simulations. No payment is ever taken.
 | Feature | State |
 |---|---|
 | Dataset import, evaluator token, accounts, profile | Working on the preview |
-| MCP: `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order` | Working on the preview |
-| MCP: `search_restaurants`, `track_order`, `cancel_order` | Not built yet |
-| Cart quantity set, remove and swap; REST commerce routes | Not built yet |
+| All eight MCP tools, and the same operations over REST | Working on the preview |
+| Cart quantity set, remove and one-step swap | Working on the preview |
+| Simulated order tracking and cancellation | Working on the preview |
 | Gemini chat, streaming, live cart, tracking | Not built yet |
 | 40-case evaluation | Not run yet |
 
@@ -55,6 +55,28 @@ npm run test:db          # local only: changes prices and closes a restaurant be
 `test:db` and the Data API test need the two `AMPLIFY_*` values from `.env.example` in the environment.
 Run `test:db` on its own, because it briefly edits the dishes that the HTTP tests read.
 
+## REST routes
+
+Send a bearer token, or use the website's login cookie. They run the same code as the MCP tools.
+
+| Route | Purpose |
+|---|---|
+| `GET /api/restaurants?query=dosa&max_price=300` | Search. Same filter names as `search_restaurants` |
+| `GET /api/restaurants/R001/menu` | Menu |
+| `GET /api/cart`, `POST /api/cart` | View or change the cart. Same body as `add_to_cart` |
+| `POST /api/orders/preview`, `POST /api/orders` | Bill, then place |
+| `GET /api/orders`, `GET /api/orders/{id}` | List, track |
+| `POST /api/orders/{id}/cancel` | Cancel |
+
+## Cart edits with `add_to_cart`
+
+| Goal | Arguments |
+|---|---|
+| Add | `{"dish_id":"D0001","quantity":2}` (quantity defaults to 1) |
+| Set the amount | `{"dish_id":"D0001","action":"set","quantity":3}` |
+| Remove | `{"dish_id":"D0001","action":"remove"}` |
+| Swap | `{"dish_id":"D0003","action":"replace","replace_dish_id":"D0001"}` |
+
 ## Rules worth knowing
 
 - **Price:** dish price × quantity. No fees or taxes are added.
@@ -63,6 +85,10 @@ Run `test:db` on its own, because it briefly edits the dishes that the HTTP test
 - **Checkout:** a bill can be approved once, within 5 minutes. Any cart, price or profile change makes it stale.
 - **Above ₹2,000:** the first `place_order` places nothing and returns `SECOND_CONFIRMATION_REQUIRED` with a
   `second_confirmation_id`. Ask the user again, then call `place_order` with both ids.
+- **Search:** one dish must meet every filter. An empty `ruled_out` means the food is not sold in that city.
+- **Orders:** accepted after 20 s, preparing after 60 s, out for delivery after 3 min, delivered after 5 min.
+  This is faster than the shown ETA so you can watch it. You can cancel until it is out for delivery.
+- **Rate limits per minute:** 300 new tokens and 60 login attempts per address, 600 requests per user.
 - **Allergies:** based on listed allergens, plus obvious names such as prawn. We cannot promise there is no cross-contact.
 - **Open or closed:** the dataset's `is_open` flag decides. `open_hours` is only shown.
 

@@ -22,8 +22,11 @@ export async function connect(token: string): Promise<Client> {
 
 export const newClient = async (profile?: Record<string, unknown>) => connect(await newToken(profile));
 
+// biome-ignore lint/suspicious/noExplicitAny: tests check the shape at run time
+export type Json = any;
+
 // Returns the structured result, or { error } when the tool refused.
-export async function call(client: Client, name: string, args: Record<string, unknown> = {}): Promise<any> {
+export async function call(client: Client, name: string, args: Record<string, unknown> = {}): Promise<Json> {
   const result = await client.callTool({ name, arguments: args });
   const text = JSON.parse((result.content as { text: string }[])[0]!.text);
   if (!result.isError && JSON.stringify(text) !== JSON.stringify(result.structuredContent)) {
