@@ -17,11 +17,11 @@ async function hit(kind: keyof typeof LIMITS, who: string): Promise<void> {
   if (row!.count > LIMITS[kind]) throw new AppError("RATE_LIMITED", "Too many requests. Please wait a minute.");
 }
 
-// The last address is the one our own proxy added. Earlier ones can be faked by the caller.
-// Only a digest is stored, so the table holds no raw IP addresses.
-function callerAddress(request: Request): string {
-  return digest(request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ?? "local");
+// Amplify's CDN sets this header itself as "address:port", so a caller cannot fake it.
+// x-forwarded-for is not usable here: its last entries are CDN servers shared by many visitors.
+export function callerAddress(headers: Headers): string {
+  return headers.get("cloudfront-viewer-address")?.replace(/:\d+$/, "") ?? "local";
 }
 
-export const limitAddress = (kind: "token" | "login", request: Request) => hit(kind, callerAddress(request));
+export const limitAddress = (kind: "token" | "login", request: Request) => hit(kind, digest(callerAddress(request.headers))); // no raw addresses are stored
 export const limitUser = (userId: string) => hit("user", userId);
