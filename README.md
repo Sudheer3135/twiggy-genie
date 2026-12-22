@@ -14,7 +14,8 @@ Orders and deliveries are simulations. No payment is ever taken.
 | All eight MCP tools, and the same operations over REST | Working on the preview |
 | Cart quantity set, remove and one-step swap | Working on the preview |
 | Simulated order tracking and cancellation | Working on the preview |
-| Gemini chat, streaming, live cart, tracking | Not built yet |
+| Gemini chat with streaming, multi-turn edits, bill approval and live cart | Working on the preview |
+| Live order tracking inside the chat, final design, voice | Not built yet |
 | 40-case evaluation | Not run yet |
 
 ## Try the MCP server
@@ -30,6 +31,22 @@ Tokens last 72 hours. For MCP Inspector, run `npx @modelcontextprotocol/inspecto
 
 A complete scripted check, with no website and no AI key: `npm run smoke -- $URL`
 
+## Talk to Genie
+
+On the website, or from a terminal (one argument per message):
+
+```bash
+npm run chat -- --url=$URL --profile='{"allergens":["peanut"]}' "order something spicy under 300" "make it two" "yes"
+```
+
+`POST /api/chat` takes `{"message", "conversation_id"?, "approval"?}` with a bearer token or the login cookie, and streams
+server-sent events: `start`, `tool`, `text`, `cart`, `suggestions`, `bill`, `second_confirmation`, `order`, `error`, `done`.
+To approve a bill, send a clear yes as the next message with `approval: {"confirmation_id"}` from the `bill` event.
+
+**Model:** `gemini-3.1-flash-lite`, with `gemini-3.5-flash-lite` as backup, through Google's official SDK. Google receives the
+messages, diet, allergies, city, budget, cart and dish facts. It never receives your email, address, tokens or bill ids.
+We ask Google not to store the conversation, but its free tier may use the data to improve its products.
+
 ## Run it locally
 
 You need Node.js 24, Docker and AWS CLI v2. Local work needs no AWS account.
@@ -43,12 +60,14 @@ aws amplifygen3 local backend seed    # in a second terminal; safe to repeat
 
 Already have the ZIP? `npm run seed:build -- path/to/file.zip`
 
+For chat, copy `.env.example` to `.env.local` and add your own Gemini key. Everything else works without one.
+
 ## Tests
 
 ```bash
 npm test                 # pure rules, no services needed
 npm run test:http        # real HTTP and a real MCP client; set TWIGGY_URL to test a deployment
-npm run test:browser     # sign-up and profile page, mobile and desktop
+npm run test:browser     # sign-up, bill approval and cart, mobile and desktop
 npm run test:db          # local only: changes prices and closes a restaurant between bill and checkout
 ```
 
@@ -88,7 +107,8 @@ Send a bearer token, or use the website's login cookie. They run the same code a
 - **Search:** one dish must meet every filter. An empty `ruled_out` means the food is not sold in that city.
 - **Orders:** accepted after 20 s, preparing after 60 s, out for delivery after 3 min, delivered after 5 min.
   This is faster than the shown ETA so you can watch it. You can cancel until it is out for delivery.
-- **Rate limits per minute:** 300 new tokens and 60 login attempts per address, 600 requests per user.
+- **Rate limits per minute:** 300 new tokens and 60 login attempts per address, 600 requests per user,
+  60 chat messages per address. Per day: 600 chat messages per address and 1,500 in total, to protect the free AI quota.
 - **Allergies:** based on listed allergens, plus obvious names such as prawn. We cannot promise there is no cross-contact.
 - **Open or closed:** the dataset's `is_open` flag decides. `open_hours` is only shown.
 

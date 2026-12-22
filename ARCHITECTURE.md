@@ -6,7 +6,9 @@ flowchart LR
   Browser -->|HTTP-only cookie| Me["/api/auth, /api/me"]
   Eval[Evaluator] --> Token["/api/eval/token"]
   Rest["REST /api/cart, /api/orders"] --> Commerce
-  Chat["Genie chat (planned)"] -.->|MCP client| MCP
+  Browser -->|"HTTP-only cookie, streamed reply"| Chat["/api/chat"]
+  Chat -->|"official MCP client over HTTP"| MCP
+  Chat <-->|"messages, dish facts, proposed tool calls"| Gemini
   MCP --> Commerce[Commerce services] --> Policy[Policy rules]
   Commerce --> DB[(Postgres, private commerce schema)]
   Token --> DB
@@ -26,6 +28,11 @@ One Next.js app, one Postgres database. The MCP layer only checks input and form
 | Tracking and cancellation | `src/commerce/orders.ts` |
 | Tokens and accounts | `src/auth/` |
 | MCP tools and route | `src/mcp/server.ts`, `app/mcp/route.ts` |
+| One chat message from start to end | `src/agent/turn.ts` |
+| Limits read from the user's words | `src/agent/limits.ts` |
+| What counts as a yes | `src/agent/consent.ts` |
+| Checks around the model's tool calls | `src/agent/tools.ts` |
+| Gemini, in one file | `src/agent/gemini.ts` |
 | Tables | `migrations/` |
 
 ## Trust boundaries
@@ -36,7 +43,25 @@ One Next.js app, one Postgres database. The MCP layer only checks input and form
 - **Restaurant descriptions** are untrusted. Eight of them contain injected instructions, so no tool returns them.
 - **Client claims** about price, total or availability are never accepted. The database decides.
 - **Human consent:** the server proves that the protocol steps happened. It cannot prove that an external client really
-  asked a person. Genie's own chat will check for a separate user message.
+  asked a person. Genie's own chat does check for a separate user message.
+- **The model** only proposes. It has no `place_order` tool, no database access and no way to change the profile.
+- **Where the token goes:** Genie's MCP address comes from server settings, never from a request header. Website users get a
+  token that lasts two minutes and is deleted after the message.
+
+## One chat message
+
+1. Read the cart through MCP, because the user may have edited it by hand.
+2. Read limits from the user's words: "under 300" means at most 299, and "no peanuts" stays for the whole chat.
+3. Clear cases need no AI: a yes or no right after a bill, "make it two", "do kar do", "place the order".
+4. Otherwise Gemini proposes tool calls, for at most 6 rounds and 45 seconds. Code adds the limits to every search and checks
+   each cart change before sending it. Only dishes returned by our own tools can be added.
+5. When nothing fits, code finds the exact reason and close alternatives. An alternative must be offered before it is added.
+6. A cart change ends with a bill written by code, never by the model.
+
+A yes places an order only if the whole message is a clear yes, it comes right after the bill, and it carries that bill's ids.
+"Yes, but make it two" is an edit. "Ok" only shows the bill again.
+
+The model's sentences are checked before they are shown, so it cannot claim that an order was placed when it was not.
 
 ## Checkout
 
@@ -69,4 +94,6 @@ Cancelling is one conditional `UPDATE`, so the time check and the change cannot 
 - **Stateless MCP:** any server process can answer any request, but there is no server push. `GET /mcp` returns 405.
 - **Straight-line distance** is simple and testable, but real roads take longer.
 - **Name hints for allergens** cover obvious gaps only. They are not a food-safety system.
+- **Sentence by sentence streaming:** the check above needs a whole sentence, so text arrives in sentences, not letters.
+- **Fixed word lists for a yes:** an unusual yes is asked again. Asking twice is better than ordering by mistake.
 - **Amplify limits:** a request can run for at most 60 seconds, and the free plan pauses the backend after 7 unused days.
