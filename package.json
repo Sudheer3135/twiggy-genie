@@ -14,7 +14,9 @@
     "test": "vitest run --project unit",
     "seed:build": "node scripts/build-seed.ts",
     "test:http": "vitest run --project http",
-    "test:db": "vitest run --project db"
+    "test:db": "vitest run --project db",
+    "smoke": "node scripts/mcp-smoke.ts",
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "@aws-amplifygen3/auth-js": "^1.0.0",
@@ -31,6 +33,7 @@
   },
   "devDependencies": {
     "@aws-amplifygen3/adapter-nextjs": "^1.1.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^24.19.5",
     "@types/pg": "^8.23.1",
