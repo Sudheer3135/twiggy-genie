@@ -12,9 +12,10 @@ test("a new visitor can create an account, save a profile and log out", async ({
   await page.getByLabel(/Allergies/).fill("moongfali");
   await page.getByLabel(/Budget/).fill("400");
   await page.getByRole("button", { name: "Save profile" }).click();
-  await expect(page.getByRole("status")).toHaveText("Profile saved.");
+  await expect(page.getByRole("main").getByRole("status")).toHaveText("Profile saved.");
 
   await page.reload();
+  await page.getByText("Pune · jain").click();
   await expect(page.getByLabel("City")).toHaveValue("Pune");
   await expect(page.getByLabel(/Allergies/)).toHaveValue("peanut");
 
