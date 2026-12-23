@@ -80,9 +80,9 @@ const REASONS: Record<string, string> = {
   closed: "are from closed restaurants", rating: "have a lower rating",
 };
 
-function whyNothing(city: string, ruledOut: Record<string, number>): string {
+function whyNothing(city: string, ruledOut: Record<string, number>, what: string | undefined): string {
   const reasons = Object.entries(ruledOut).sort((a, b) => b[1] - a[1]).map(([reason, amount]) => `${amount} ${REASONS[reason] ?? reason}`);
-  return reasons.length === 0 ? `This is not sold in ${city} at all.`
+  return reasons.length === 0 ? `No dish or restaurant called ${what ? `"${what}"` : "that"} was found in ${city}.`
     : `This is sold in ${city}, but nothing fits. Of the matching dishes, ${reasons.join(", ")}.`;
 }
 
@@ -104,11 +104,13 @@ async function searchDishes(turn: Turn, input: unknown): Promise<ToolResult> {
   const { city, dishes, ruledOut } = exact;
   turn.found.push(...dishes);
   remember(turn.state, dishes);
+  // After "Spice House 7" was not found, a search for just anything returns substitutes, not what the user named.
+  if (turn.substitutes.size > 0 && !args.query && !args.cuisine) for (const dish of dishes) turn.substitutes.add(dish.id);
   if (dishes.length > 0) return { ok: true, data: { city, dishes } };
 
   // Nothing fits, so look for something close with the same limits: "paneer biryani" → "biryani" → "paneer" → anything.
   const words = args.query?.split(/\s+/) ?? [];
-  const single = words.length > 1 ? words.slice(-3).reverse() : [];
+  const single = words.length > 1 ? words.filter((word) => /\p{L}{3}/u.test(word)).slice(-3).reverse() : [];
   const { query: _query, cuisine: _cuisine, ...anything } = filters;
   for (const wider of [...single.map((query) => ({ ...anything, query })), ...(args.query || args.cuisine ? [anything] : [])]) {
     const close = await findDishes(turn, wider);
@@ -116,13 +118,18 @@ async function searchDishes(turn: Turn, input: unknown): Promise<ToolResult> {
     for (const dish of close.dishes) turn.substitutes.add(dish.id);
     turn.found.push(...close.dishes);
     remember(turn.state, close.dishes);
-    return { ok: true, data: { dishes: [], why_nothing: whyNothing(city, ruledOut), alternatives: close.dishes,
+    return { ok: true, data: { dishes: [], why_nothing: whyNothing(city, ruledOut, args.query ?? args.cuisine), alternatives: close.dishes,
       next: "Tell the user why, then offer up to 3 of these alternatives by name. Do not search again." } };
   }
-  return { ok: true, data: { dishes: [], why_nothing: whyNothing(city, ruledOut), next: "Tell the user why and ask what to change." } };
+  return { ok: true, data: { dishes: [], why_nothing: whyNothing(city, ruledOut, args.query ?? args.cuisine), next: "Tell the user why and ask what to change." } };
 }
 
+// The model once turned "Spice House 7" into R007, which is another restaurant. So an id must come from a search, the cart or the user.
+const knowsRestaurant = ({ state, cart, message }: Turn, id: string) =>
+  cart.restaurant?.id === id || state.seen.some((dish) => dish.restaurant_id === id) || message.toUpperCase().split(/\W+/).includes(id);
+
 async function restaurantMenu(turn: Turn, restaurantId: string): Promise<ToolResult> {
+  if (!knowsRestaurant(turn, restaurantId)) return refuse("NOT_FOUND", "Never guess a restaurant id. Search with the restaurant's name as the query.");
   const result = await turn.commerce.call("get_menu", { restaurant_id: restaurantId });
   if (!result.ok) return result;
   const { restaurant } = result.data;

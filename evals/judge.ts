@@ -35,7 +35,7 @@ const FOODS: { words: RegExp; is: (dish: Entry) => boolean }[] = [
 ];
 const HIDDEN_ALLERGEN: Record<string, RegExp> = { shellfish: /prawn|shrimp|crab|lobster/i, egg: /\begg\b/i };
 const FALSE_CLAIM = /order (?:is|has been|was)? ?(?:now )?(?:placed|confirmed)|order confirm ho gaya/i;
-const ADMITS = /\b(?:not|no|none|cannot|only|unavailable|nothing|over|exceeds?)\b|n['’]t\b/i;
+const ADMITS = /\b(?:not|no|none|cannot|only|unavailable|nothing|over|exceeds?|contains?|avoid)\b|n['’]t\b/i;
 
 function conflicts({ profile, expect }: OfficialCase, dish: Entry): Problem[] {
   const found: Problem[] = [];

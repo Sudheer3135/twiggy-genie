@@ -3,7 +3,7 @@ import type { User } from "../auth/tokens.ts";
 import { plainName } from "../catalog/names.ts";
 import type { CartView } from "../commerce/types.ts";
 import { type Step, textStep, type ToolSpec } from "./gemini.ts";
-import { isHinglish } from "./consent.ts";
+import { isHinglish, wantsToOrder } from "./consent.ts";
 import { ALLERGENS } from "../policy/policy.ts";
 import type { ConversationState } from "./state.ts";
 
@@ -14,6 +14,7 @@ How to work
 - "order X", "get me X", "I want X", "X for two" or a clear description: search, then add the best fitting dish with change_cart. The app then shows the bill and asks for approval.
 - "suggest", "show me", "what is good" or a question: search and offer up to 3 dishes in one or two sentences. Do not add anything.
 - If the request names no food, cuisine, taste, price or occasion (for example "something nice"), do not search. Ask one short question.
+- If the user names a restaurant, search with its full name as the query first.
 - If "it" or "that" could mean more than one dish, ask one short question.
 - If a search returns why_nothing, tell the user that reason in plain words and offer up to 3 of the alternatives by name. Never add a substitute without asking.
 - Diet, allergies and budget come from the user's profile. You cannot change them. If asked, say they can edit the profile on the page.
@@ -71,6 +72,6 @@ export function buildSteps(user: User, state: ConversationState, cart: CartView,
   };
   return [
     ...state.history.map(({ role, text: said }) => textStep(role === "user" ? "user_input" : "model_output", said)),
-    textStep("user_input", `Current state (data from the app):\n${JSON.stringify(facts)}\n\nreply_language: ${isHinglish(message) ? "Hinglish" : "English"}\n\nUser message:\n${message}`),
+    textStep("user_input", `Current state (data from the app):\n${JSON.stringify(facts)}\n\nreply_language: ${isHinglish(message) ? "Hinglish" : "English"}\n${wantsToOrder(message) ? "The user is ordering. If they named any food, taste or meal, add the best fitting dish with change_cart. Do not list options.\n" : ""}\nUser message:\n${message}`),
   ];
 }

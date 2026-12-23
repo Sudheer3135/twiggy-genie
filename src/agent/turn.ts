@@ -194,7 +194,9 @@ export function pickNamed(found: DishFacts[], answer: string): DishFacts[] {
 }
 
 function suggest(turn: Turn, answer: string): void {
-  const picks = pickNamed(turn.found, answer);
+  let picks = pickNamed(turn.found, answer);
+  // The model sometimes says "not available" and forgets the alternatives that our search found. Then code shows them.
+  if (picks.length === 0) picks = turn.found.filter((dish) => turn.substitutes.has(dish.id)).slice(0, SUGGESTIONS_SHOWN);
   turn.state.shown = picks.map((dish) => dish.id);
   if (picks.length) turn.emit({ type: "suggestions", items: picks.map((dish) => explain(turn, dish)) });
 }

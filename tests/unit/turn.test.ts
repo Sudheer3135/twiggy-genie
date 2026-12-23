@@ -257,3 +257,22 @@ test("cards follow the dish, restaurant and price in the answer", () => {
 test("the model never receives the address or the user's id", () => {
   expect(JSON.stringify(buildSteps(user, state, view(), "hi"))).not.toMatch(/Secret Street|"u"/);
 });
+
+// Found by official case 6: the model turned "Spice House 7" into R007, another restaurant, and added a dish from it.
+test("a guessed restaurant id is refused, but one the user typed or a search returned is fine", async () => {
+  await talk("order from Spice House 7", script([["restaurant_menu", { restaurant_id: "R001" }]], "I could not find it."));
+  expect(calls.map((one) => one.name)).not.toContain("get_menu");
+  await talk("show the menu of r001", script([["restaurant_menu", { restaurant_id: "R001" }]], "Here it is."));
+  expect(calls.filter((one) => one.name === "get_menu")).toHaveLength(1);
+});
+
+test("when a named restaurant is missing, nothing else is added without asking", async () => {
+  await talk("order from Spice House 7", script(
+    [["search_dishes", { query: "Spice House 7" }]], [["search_dishes", {}]], [["change_cart", { action: "add", dish_id: "D0001" }]], "It was not found. Would you like something else?"));
+  expect(cart.size).toBe(0);
+});
+
+test("alternatives are shown even if the model forgets them", async () => {
+  const { events } = await talk("I want prawn curry", script([["search_dishes", { query: "prawn curry" }]], "Sorry, that is not available."));
+  expect(events.some((event) => event.type === "suggestions" && event.items.length > 0)).toBe(true);
+});

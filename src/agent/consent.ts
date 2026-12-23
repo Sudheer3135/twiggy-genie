@@ -52,4 +52,8 @@ const AMOUNT = new RegExp(`(?:^| )(?:\\d+|${Object.keys(NUMBERS).filter((word) =
   + "|(?<!(?:^| )(?:badal|kar|de|hata|laga|bana|daal|rakh) )do(?! not)|more|another|extra|aur|double|half|couple|dozen|single)(?= |$)", "u");
 export const namesAmount = (message: string) => AMOUNT.test(clean(message));
 
+// "Get me a light lunch" orders food. "Suggest a lunch" or a question only asks for ideas.
+export const wantsToOrder = (message: string) => /\b(?:order|get me|bring me|i want|i need|for (?:two|2)|mangwa\w*|manga ?do)\b/i.test(message)
+  && !/\b(?:suggest|show|recommend|which|what|kya|dikhao|batao|don't|not order|my order|cancel|track)\b|\?/i.test(message);
+
 export const asksToCancelOrder = (message: string) => /\bcancel/i.test(message) && !/\b(?:don'?t|do not|mat)\b/i.test(message);

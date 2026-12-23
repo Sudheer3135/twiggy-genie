@@ -97,7 +97,8 @@ export function firstToStart<T>(attempts: Attempt<T>[], waitMs: number): Promise
 }
 
 export const gemini: Model = async (request) => {
-  const models = [process.env.GEMINI_MODEL, process.env.GEMINI_BACKUP_MODEL].filter((name): name is string => !!name);
+  // The main model is asked again last, because a call that stays silent for 5 seconds rarely wakes up, but a new one often answers.
+  const models = [process.env.GEMINI_MODEL, process.env.GEMINI_BACKUP_MODEL, process.env.GEMINI_MODEL].filter((name): name is string => !!name);
   if (models.length === 0 || !process.env.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY or GEMINI_MODEL is not set");
   try {
     return await firstToStart(models.map((model) => async (stop, onStart) => {

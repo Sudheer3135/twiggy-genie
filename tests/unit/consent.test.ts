@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { asksToCancelOrder, asksToOrder, isApproval, isHinglish, isRefusal, isVague, namesAmount, quantityOnly } from "../../src/agent/consent.ts";
+import { asksToCancelOrder, asksToOrder, isApproval, isHinglish, isRefusal, isVague, namesAmount, quantityOnly, wantsToOrder } from "../../src/agent/consent.ts";
 
 test.each(["yes", "Yes!", "yes please", "Yes, place the order.", "confirm", "go ahead", "haan", "haan ji", "Haan, order kar do",
   "place order", "yes confirm", "I confirm", "haan kar do", "yes 👍"])("%j approves", (text) => {
@@ -52,3 +52,6 @@ test("only words about ordering open a bill, and vague words never approve", () 
     expect(isApproval(text)).toBe(false);
   }
 });
+
+test.each(["order a masala dosa", "get me a light jain lunch", "chicken biryani for two", "I want prawn curry"])("sees an order in: %s", (text) => expect(wantsToOrder(text)).toBe(true));
+test.each(["suggest a lunch for two", "what do I need for dinner?", "show me my order", "a dessert under 150", "cancel my order"])("sees no order in: %s", (text) => expect(wantsToOrder(text)).toBe(false));
