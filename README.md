@@ -4,25 +4,25 @@ Tell Genie what you can eat, how much you want to spend and when you need it. Se
 
 Orders and deliveries are simulations. No payment is ever taken.
 
-**Preview:** https://preview-gyca--twiggy-genie.amplify.app (the stable production URL comes later)
+**Live:** https://twiggy-genie.amplify.app
 
 ## Status
 
 | Feature | State |
 |---|---|
-| Dataset import, evaluator token, accounts, profile | Working on the preview |
-| All eight MCP tools, and the same operations over REST | Working on the preview |
-| Cart quantity set, remove and one-step swap | Working on the preview |
-| Simulated order tracking and cancellation | Working on the preview |
-| Gemini chat with streaming, multi-turn edits, bill approval and live cart | Working on the preview |
-| Dish cards with reasons, tool steps, live order tracking, order again, phone and desktop design | Working on the preview |
-| Hinglish chat, ideas by time of day, voice typing and replies read aloud | Working on the preview. Voice needs a browser with speech support |
+| Dataset import, evaluator token, accounts, profile | Live |
+| All eight MCP tools, and the same operations over REST | Live |
+| Cart quantity set, remove and one-step swap | Live |
+| Simulated order tracking and cancellation | Live |
+| Gemini chat with streaming, multi-turn edits, bill approval and live cart | Working on the preview. On production, a full AI conversation is still to be checked |
+| Dish cards with reasons, tool steps, live order tracking, order again, phone and desktop design | Live |
+| Hinglish chat, ideas by time of day, voice typing and replies read aloud | Working on the preview. Not yet checked with real Gemini on production. Voice needs a browser with speech support |
 | 40-case evaluation | Run four times on 23 Dec, see below. A run of the final code is still to come |
 
 ## Try the MCP server
 
 ```bash
-URL=https://preview-gyca--twiggy-genie.amplify.app
+URL=https://twiggy-genie.amplify.app
 curl -s -X POST $URL/api/eval/token -H 'Content-Type: application/json' \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```

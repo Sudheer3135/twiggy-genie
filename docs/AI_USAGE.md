@@ -10,5 +10,6 @@
 | 23 Dec 2026 | Claude Code (Claude Opus 5.6) | Wrote the Milestone 7 evaluation (judge, runner, report), ran it, and fixed what it found | Unit tests for the judge, and full runs on the preview. My own review is still pending |
 | 23 Dec 2026 | Claude Code (Claude Opus 5.6) | Wrote the Milestone 8 Hinglish replies and voice typing | Unit and browser tests with a pretend microphone, and Hinglish chats with real Gemini. My own review is still pending |
 | 23 Dec 2026 | Claude Code (Claude Opus 5.6) | Wrote the operations guide and the release checks | Clean clone, restart test and secret scan run by Claude. My own review is still pending |
+| 24 Dec 2026 | Claude Code (Claude Opus 5.6) | Fixed the login check and tracking, and made the first production release after I approved it | Automated tests, locally and on the live site. My own review is still pending |
 
 The app itself uses Google Gemini at run time. It understands messages and suggests dishes. It does not decide prices, safety or orders.

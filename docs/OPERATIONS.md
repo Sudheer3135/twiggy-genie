@@ -44,6 +44,13 @@ on to "accepted" and using its confirmation again was refused.
 
 1. Lint, types, unit, HTTP, database and browser tests pass, and CI is green.
 2. Deploy to the preview and test it there.
-3. Set the production variables: `GEMINI_API_KEY` (secret), `GEMINI_MODEL`, `GEMINI_BACKUP_MODEL`, `MCP_BASE_URL` (the production URL).
+3. Set the production variables: `GEMINI_API_KEY` (secret), `GEMINI_MODEL`, `GEMINI_BACKUP_MODEL`.
+   `MCP_BASE_URL` is optional: without it the app uses the address Amplify gives it.
 4. `aws amplifygen3 deploy --env production`, then `aws amplifygen3 backend seed --env production` the first time.
 5. Run the two-minute check and the `live` workflow against production, from a network without AWS login.
+
+## Releases
+
+| When (India time) | Commit | What was checked on https://twiggy-genie.amplify.app |
+|---|---|---|
+| 24 Dec 2026, 00:30 | `cfd96b0` | First release. 50 HTTP tests, 12 browser tests and the smoke check pass from home; the HTTP and browser tests also pass from GitHub's network. The Gemini key is not in the page or its scripts. **Not checked yet:** safety suite and evaluation, because the free Gemini quota for the day was used up |

@@ -8,7 +8,7 @@ on:
     inputs:
       url:
         description: Address to test
-        default: https://preview-gyca--twiggy-genie.amplify.app
+        default: https://twiggy-genie.amplify.app
       evals:
         description: Also run the 40 official requests and the Hinglish chats (uses free Gemini quota)
         type: boolean
@@ -16,7 +16,7 @@ on:
 permissions:
   contents: read
 env:
-  TWIGGY_URL: ${{ inputs.url || 'https://preview-gyca--twiggy-genie.amplify.app' }}
+  TWIGGY_URL: ${{ inputs.url || 'https://twiggy-genie.amplify.app' }}
 jobs:
   test:
     strategy:
