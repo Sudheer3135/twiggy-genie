@@ -1,8 +1,8 @@
 // Talk to Genie from the terminal, one argument per message.
 // Usage: npm run chat -- [--url=https://app] [--profile='{"diet":"veg"}'] "order a dosa" "make it two" "yes"
 // "yes" is sent together with the ids of the bill shown last, exactly as the website does.
-import { readEvents } from "../src/agent/readEvents.ts";
-import type { ChatEvent } from "../src/agent/events.ts";
+import { readEvents } from "../src/shared/readEvents.ts";
+import type { ChatEvent } from "../src/shared/events.ts";
 
 const option = (name: string) => process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
 const base = option("url") ?? "http://localhost:3000";

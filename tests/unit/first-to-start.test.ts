@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { expect, test, vi } from "vitest";
-import { firstToStart } from "../../src/agent/gemini.ts";
+import { firstToStart } from "../../src/backend/agent/gemini.ts";
 
 const speaker = (name: string, startsAfter: number) => vi.fn(async (stop: AbortSignal, onStart: () => void) => {
   await sleep(startsAfter, undefined, { signal: stop });

@@ -1,7 +1,7 @@
-import { requireUser } from "@/src/auth/requireUser.ts";
-import { msToNextStage, trackOrder } from "@/src/commerce/orders.ts";
-import { errorResponse } from "@/src/http.ts";
-import { limitUser } from "@/src/rateLimit.ts";
+import { requireUser } from "@/src/backend/auth/requireUser.ts";
+import { msToNextStage, trackOrder } from "@/src/backend/commerce/orders.ts";
+import { errorResponse } from "@/src/backend/http.ts";
+import { limitUser } from "@/src/backend/rateLimit.ts";
 
 export const dynamic = "force-dynamic";
 

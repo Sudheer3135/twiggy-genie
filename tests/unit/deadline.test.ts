@@ -1,8 +1,8 @@
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
-import { orAbort } from "../../src/agent/deadline.ts";
-import { ask } from "../../src/agent/gemini.ts";
+import { orAbort } from "../../src/backend/agent/deadline.ts";
+import { ask } from "../../src/backend/agent/gemini.ts";
 
 // A pretend Gemini that says hello and then goes silent forever.
 const silent = http.createServer((request, response) => {

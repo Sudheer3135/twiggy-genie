@@ -18,25 +18,28 @@ flowchart LR
 
 One Next.js app, one Postgres database. The MCP layer only checks input and formats output. The rules live in the services.
 
+`src/frontend` never runs backend code. It imports only types from it, which disappear in the build. `src/shared` imports nothing
+from either side. Routes in `app/` are thin: they check who is asking and call `src/backend`.
+
 | Part | Where |
 |---|---|
-| Diet and allergy rules | `src/policy/policy.ts` |
-| Distance and ETA | `src/catalog/geo.ts` |
-| Cart | `src/commerce/cart.ts` |
-| Search and ranking | `src/catalog/search.ts` |
-| Bill and checkout | `src/commerce/checkout.ts` |
-| Tracking and cancellation | `src/commerce/orders.ts` |
-| Tokens and accounts | `src/auth/` |
-| MCP tools and route | `src/mcp/server.ts`, `app/mcp/route.ts` |
-| One chat message from start to end | `src/agent/turn.ts` |
-| Limits read from the user's words | `src/agent/limits.ts` |
-| What counts as a yes | `src/agent/consent.ts` |
-| Checks around the model's tool calls | `src/agent/tools.ts` |
-| Gemini, in one file | `src/agent/gemini.ts` |
-| Website: page, parts and chat state | `app/page.tsx`, `app/ui/`, `app/ui/useChat.ts` |
-| Reasons on a dish card | `src/catalog/why.ts` |
-| Sentences that code writes, English and Hinglish | `src/agent/words.ts` |
-| Voice typing and reading aloud | `app/ui/useVoice.ts` |
+| Diet and allergy rules | `src/backend/policy/policy.ts` |
+| Distance and ETA | `src/backend/catalog/geo.ts` |
+| Cart | `src/backend/commerce/cart.ts` |
+| Search and ranking | `src/backend/catalog/search.ts` |
+| Bill and checkout | `src/backend/commerce/checkout.ts` |
+| Tracking and cancellation | `src/backend/commerce/orders.ts` |
+| Tokens and accounts | `src/backend/auth/` |
+| MCP tools and route | `src/backend/mcp/server.ts`, `app/mcp/route.ts` |
+| One chat message from start to end | `src/backend/agent/turn.ts` |
+| Limits read from the user's words | `src/backend/agent/limits.ts` |
+| What counts as a yes | `src/backend/agent/consent.ts` |
+| Checks around the model's tool calls | `src/backend/agent/tools.ts` |
+| Gemini, in one file | `src/backend/agent/gemini.ts` |
+| Website: page, parts and chat state | `app/page.tsx`, `src/frontend/`, `src/frontend/hooks/useChat.ts` |
+| Reasons on a dish card | `src/backend/catalog/why.ts` |
+| Sentences that code writes, English and Hinglish | `src/backend/agent/words.ts` |
+| Voice typing and reading aloud | `src/frontend/hooks/useVoice.ts` |
 | Evaluation judge, runner and report | `evals/judge.ts`, `evals/official.ts`, `evals/report.ts` |
 | Tables | `migrations/` |
 

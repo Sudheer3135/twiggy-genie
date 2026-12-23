@@ -1,5 +1,5 @@
 // Decides if Genie handled one official case. Facts come from the official ZIP, not from our app, so the app cannot mark its own work.
-import type { CartView } from "../src/commerce/types.ts";
+import type { CartView } from "../src/shared/cart.ts";
 import type { Reply } from "./client.ts";
 
 export type Dish = { id: string; restaurant_id: string; name: string; veg_type: string; jain_friendly: boolean; spice_level: number; allergens: string[]; price: number };

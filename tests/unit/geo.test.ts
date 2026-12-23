@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { distanceKm, etaMinutes, travelMinutes } from "../../src/catalog/geo.ts";
+import { distanceKm, etaMinutes, travelMinutes } from "../../src/backend/catalog/geo.ts";
 
 const origin = { lat: 0, lng: 0 };
 const kmEast = (km: number) => ({ lat: 0, lng: (km / 6371) * (180 / Math.PI) });

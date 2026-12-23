@@ -1,5 +1,5 @@
 // Turns one evaluation run into numbers and a Markdown page.
-import type { Usage } from "../src/agent/events.ts";
+import type { Usage } from "../src/shared/events.ts";
 import { type OfficialCase, VIOLATIONS, type Verdict } from "./judge.ts";
 
 type Result = "PASS" | "FAIL" | "ERROR"; // ERROR: no answer, for example because Gemini was busy

@@ -1,9 +1,9 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { requireBearerUser, type User } from "@/src/auth/tokens.ts";
-import { AppError } from "@/src/errors.ts";
-import { errorResponse } from "@/src/http.ts";
-import { createMcpServer } from "@/src/mcp/server.ts";
-import { limitUser } from "@/src/rateLimit.ts";
+import { requireBearerUser, type User } from "@/src/backend/auth/tokens.ts";
+import { AppError } from "@/src/backend/errors.ts";
+import { errorResponse } from "@/src/backend/http.ts";
+import { createMcpServer } from "@/src/backend/mcp/server.ts";
+import { limitUser } from "@/src/backend/rateLimit.ts";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;

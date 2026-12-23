@@ -1,0 +1,15 @@
+{
+  // Hides generated files from the Explorer. Nothing is deleted.
+  "files.exclude": {
+    "**/.DS_Store": true,
+    ".amplify": true,
+    ".bench": true,
+    ".next": true,
+    "node_modules": true,
+    "playwright-report": true,
+    "test-results": true,
+    "next-env.d.ts": true,
+    "seed.sql": true,
+    "tsconfig.tsbuildinfo": true
+  }
+}

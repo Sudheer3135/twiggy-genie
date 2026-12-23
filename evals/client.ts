@@ -1,7 +1,7 @@
 // A test user who talks to Genie over HTTP exactly like the website does.
-import type { ChatEvent } from "../src/agent/events.ts";
-import { readEvents } from "../src/agent/readEvents.ts";
-import type { CartView } from "../src/commerce/types.ts";
+import type { ChatEvent } from "../src/shared/events.ts";
+import { readEvents } from "../src/shared/readEvents.ts";
+import type { CartView } from "../src/shared/cart.ts";
 
 export type Profile = { diet: string; allergens: string[]; city: string; budget?: number; address?: string };
 export type Reply = { text: string; events: ChatEvent[]; error?: string; ms: number };

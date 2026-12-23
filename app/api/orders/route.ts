@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { placeOrder } from "@/src/commerce/checkout.ts";
-import { placeOrderShape } from "@/src/commerce/inputs.ts";
-import { listOrders } from "@/src/commerce/orders.ts";
-import { readJson, withUser } from "@/src/http.ts";
+import { placeOrder } from "@/src/backend/commerce/checkout.ts";
+import { placeOrderShape } from "@/src/backend/commerce/inputs.ts";
+import { listOrders } from "@/src/backend/commerce/orders.ts";
+import { readJson, withUser } from "@/src/backend/http.ts";
 
 export const GET = withUser(async (user) => ({ orders: await listOrders(user.id) }));
 export const POST = withUser(async (user, request) => {

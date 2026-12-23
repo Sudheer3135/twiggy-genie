@@ -97,15 +97,29 @@ server needed 5.7 seconds for a typical request (p95 11.2), with 2.6 MCP calls a
 We corrected the judge between runs, so the runs are not marked by exactly the same rules. The story of each problem is in
 [PROBLEMS_FOUND.md](docs/PROBLEMS_FOUND.md).
 
+## Folders
+
+```text
+app/            pages and API routes (Next.js needs this folder here)
+src/frontend/   components, hooks and styles of the website
+src/backend/    agent, auth, catalog, commerce, db, mcp, policy
+src/shared/     types and small helpers used by both sides
+migrations/     database changes, applied in order
+tests/          unit, http, db and browser tests
+evals/          the 40 official requests, attacks, Hinglish, results
+scripts/        seed builder and command line tools
+docs/           operations, problems found, AI usage
+```
+
 ## Where to find each part
 
 | Asked for | Evidence |
 |---|---|
-| MCP server with 8 tools | `src/mcp/server.ts`, `tests/http/mcp.test.ts`, `npm run smoke` |
-| Agent: clear questions, edits, streaming | `src/agent/turn.ts`, `tests/unit/turn.test.ts`, `tests/http/chat.test.ts` |
-| Commerce: search, cart, bill, order, cancel | `src/commerce/`, `tests/http/checkout.test.ts`, `tests/http/cart-edits.test.ts` |
-| Guardrails | `src/policy/policy.ts`, `src/agent/tools.ts`, `tests/db/changes-after-preview.test.ts`, `evals/results/safety-live.json` |
-| Accounts and private data | `src/auth/`, `tests/http/web-auth.test.ts`, `tests/http/data-api.test.ts` |
+| MCP server with 8 tools | `src/backend/mcp/server.ts`, `tests/http/mcp.test.ts`, `npm run smoke` |
+| Agent: clear questions, edits, streaming | `src/backend/agent/turn.ts`, `tests/unit/turn.test.ts`, `tests/http/chat.test.ts` |
+| Commerce: search, cart, bill, order, cancel | `src/backend/commerce/`, `tests/http/checkout.test.ts`, `tests/http/cart-edits.test.ts` |
+| Guardrails | `src/backend/policy/policy.ts`, `src/backend/agent/tools.ts`, `tests/db/changes-after-preview.test.ts`, `evals/results/safety-live.json` |
+| Accounts and private data | `src/backend/auth/`, `tests/http/web-auth.test.ts`, `tests/http/data-api.test.ts` |
 | Evaluation | `evals/`, results above |
 | Engineering | [CI](.github/workflows/ci.yml), `migrations/`, `/api/health`, [Operations](docs/OPERATIONS.md) |
 

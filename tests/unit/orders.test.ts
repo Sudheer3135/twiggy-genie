@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { describeProgress, msToNextStage } from "../../src/commerce/orders.ts";
+import { describeProgress, msToNextStage } from "../../src/backend/commerce/orders.ts";
 
 const placed = new Date("2026-12-23T10:00:00Z");
 const after = (seconds: number) => new Date(placed.getTime() + seconds * 1000);

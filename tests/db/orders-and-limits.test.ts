@@ -1,12 +1,12 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { createEvalUser, saveWebProfile } from "../../src/auth/profile.ts";
-import { changeCart } from "../../src/commerce/cart.ts";
-import { placeOrder, previewOrder } from "../../src/commerce/checkout.ts";
-import { cancelOrder, trackOrder } from "../../src/commerce/orders.ts";
-import { closeDb, getDb } from "../../src/db/client.ts";
-import { orders } from "../../src/db/schema.ts";
-import { limitUser } from "../../src/rateLimit.ts";
+import { createEvalUser, saveWebProfile } from "../../src/backend/auth/profile.ts";
+import { changeCart } from "../../src/backend/commerce/cart.ts";
+import { placeOrder, previewOrder } from "../../src/backend/commerce/checkout.ts";
+import { cancelOrder, trackOrder } from "../../src/backend/commerce/orders.ts";
+import { closeDb, getDb } from "../../src/backend/db/client.ts";
+import { orders } from "../../src/backend/db/schema.ts";
+import { limitUser } from "../../src/backend/rateLimit.ts";
 
 beforeAll(() => {
   const host = new URL(process.env.AMPLIFY_BACKEND_URL ?? "http://missing").hostname;

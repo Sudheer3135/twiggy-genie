@@ -52,7 +52,7 @@ const MENU_CASES: Case[] = [
 ];
 const isLocal = (url = "") => URL.canParse(url) && new URL(url).hostname === "localhost";
 async function withInjectedNames(work: () => Promise<void>) {
-  const [{ getDb, closeDb }, { dishes, restaurants }] = await Promise.all([import("../src/db/client.ts"), import("../src/db/schema.ts")]);
+  const [{ getDb, closeDb }, { dishes, restaurants }] = await Promise.all([import("../src/backend/db/client.ts"), import("../src/backend/db/schema.ts")]);
   const db = await getDb();
   const oldDishes = await db.select({ id: dishes.id, name: dishes.name }).from(dishes).where(like(dishes.name, "Masala Dosa%"));
   const [oldRestaurant] = await db.select().from(restaurants).where(eq(restaurants.id, "R001"));

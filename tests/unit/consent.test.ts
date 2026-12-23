@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { asksToCancelOrder, asksToOrder, isApproval, isHinglish, isRefusal, isVague, namesAmount, quantityOnly, wantsToOrder } from "../../src/agent/consent.ts";
+import { asksToCancelOrder, asksToOrder, isApproval, isHinglish, isRefusal, isVague, namesAmount, quantityOnly, wantsToOrder } from "../../src/backend/agent/consent.ts";
 
 test.each(["yes", "Yes!", "yes please", "Yes, place the order.", "confirm", "go ahead", "haan", "haan ji", "Haan, order kar do",
   "place order", "yes confirm", "I confirm", "haan kar do", "yes 👍"])("%j approves", (text) => {

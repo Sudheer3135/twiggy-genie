@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findConflict, normalizeAllergens, type DishFacts, type Restrictions } from "../../src/policy/policy.ts";
+import { findConflict, normalizeAllergens, type DishFacts, type Restrictions } from "../../src/backend/policy/policy.ts";
 
 const dish = (over: Partial<DishFacts> = {}): DishFacts =>
   ({ id: "D1", name: "Plain Rice", vegType: "veg", jainFriendly: true, allergens: [], ...over });

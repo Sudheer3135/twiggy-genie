@@ -1,15 +1,15 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import type { CartView } from "@/src/commerce/types.ts";
-import { loadCart, loadSession, messageOf, type Profile, rupees, type Session, saveProfile, signIn, signOut, startDemo } from "./ui/api.ts";
-import { Cart } from "./ui/Cart.tsx";
-import { Chat } from "./ui/Chat.tsx";
-import { EditIcon, FoodMark, Mark } from "./ui/icons.tsx";
-import { LoginForm } from "./ui/LoginForm.tsx";
-import { ProfileForm } from "./ui/ProfileForm.tsx";
-import { Sheet } from "./ui/Sheet.tsx";
-import { forgetChat, useChat } from "./ui/useChat.ts";
-import { Welcome } from "./ui/Welcome.tsx";
+import type { CartView } from "@/src/shared/cart.ts";
+import { loadCart, loadSession, messageOf, type Profile, rupees, type Session, saveProfile, signIn, signOut, startDemo } from "@/src/frontend/api.ts";
+import { Cart } from "@/src/frontend/components/Cart.tsx";
+import { Chat } from "@/src/frontend/components/Chat.tsx";
+import { EditIcon, FoodMark, Mark } from "@/src/frontend/components/icons.tsx";
+import { LoginForm } from "@/src/frontend/components/LoginForm.tsx";
+import { ProfileForm } from "@/src/frontend/components/ProfileForm.tsx";
+import { Sheet } from "@/src/frontend/components/Sheet.tsx";
+import { forgetChat, useChat } from "@/src/frontend/hooks/useChat.ts";
+import { Welcome } from "@/src/frontend/components/Welcome.tsx";
 
 function Ordering({ onError }: { onError: (text: string) => void }) {
   const [cart, setCart] = useState<CartView | null>(null);

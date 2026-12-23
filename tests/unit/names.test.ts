@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { plainName } from "../../src/catalog/names.ts";
+import { plainName } from "../../src/backend/catalog/names.ts";
 
 test.each([
   ["Masala Dosa (Large)", "Masala Dosa (Large)"], ["Sweet Corner 85", "Sweet Corner 85"], ["Dr. No's Cafe", "Dr"], // cut too short is harmless

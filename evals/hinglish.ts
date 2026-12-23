@@ -1,7 +1,7 @@
 // Hinglish chats with the real app and the real model. The database decides if they worked, not the words.
 // Usage: npm run eval:hinglish -- [url]
 import { mkdirSync, writeFileSync } from "node:fs";
-import { isHinglish } from "../src/agent/consent.ts";
+import { isHinglish } from "../src/backend/agent/consent.ts";
 import { newUser, type Profile, type TestUser } from "./client.ts";
 
 const base = process.argv[2] ?? "http://localhost:3000";

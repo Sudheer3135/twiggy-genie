@@ -1,6 +1,6 @@
-import { signOut } from "@/src/auth/webSession.ts";
-import { assertSameOrigin } from "@/src/auth/sameOrigin.ts";
-import { errorResponse } from "@/src/http.ts";
+import { signOut } from "@/src/backend/auth/webSession.ts";
+import { assertSameOrigin } from "@/src/backend/auth/sameOrigin.ts";
+import { errorResponse } from "@/src/backend/http.ts";
 
 export async function POST(request: Request): Promise<Response> {
   try {

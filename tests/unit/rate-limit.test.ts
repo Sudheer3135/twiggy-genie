@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { callerAddress } from "../../src/rateLimit.ts";
+import { callerAddress } from "../../src/backend/rateLimit.ts";
 
 it.each([
   ["203.0.113.7:46532", "203.0.113.7"],

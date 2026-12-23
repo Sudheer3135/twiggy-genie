@@ -1,7 +1,7 @@
 // Approval through /api/chat. These paths need no AI, so they also prove that ordering works when Gemini is down.
 import { expect, test } from "vitest";
-import type { ChatEvent } from "../../src/agent/events.ts";
-import { readEvents } from "../../src/agent/readEvents.ts";
+import type { ChatEvent } from "../../src/shared/events.ts";
+import { readEvents } from "../../src/shared/readEvents.ts";
 import { BASE, newToken } from "../helpers.ts";
 
 const headers = (token: string) => ({ "Content-Type": "application/json", Authorization: `Bearer ${token}` });

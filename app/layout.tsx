@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "@fontsource-variable/anek-latin";
-import "./globals.css";
+import "@/src/frontend/styles/globals.css";
 
 export const metadata: Metadata = {
   title: "Twiggy Genie",

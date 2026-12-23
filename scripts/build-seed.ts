@@ -1,8 +1,8 @@
 // Turns the official ZIP into an idempotent seed.sql. Usage: npm run seed:build [-- path/to/local.zip]
 import { writeFileSync } from "node:fs";
 import { z } from "zod";
-import { CITIES } from "../src/catalog/geo.ts";
-import { ALLERGENS } from "../src/policy/policy.ts";
+import { CITIES } from "../src/backend/catalog/geo.ts";
+import { ALLERGENS } from "../src/shared/food.ts";
 import { openDataset, SHA256_V1 } from "./dataset.ts";
 
 const restaurant = z.strictObject({

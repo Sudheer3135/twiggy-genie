@@ -1,13 +1,13 @@
 import { beforeEach, expect, test } from "vitest";
-import type { Commerce, ToolResult } from "../../src/agent/commerce.ts";
-import type { ChatEvent } from "../../src/agent/events.ts";
-import type { Model, ToolCall } from "../../src/agent/gemini.ts";
-import type { DishFacts } from "../../src/agent/limits.ts";
-import { buildSteps, TOOLS } from "../../src/agent/prompt.ts";
-import { honest } from "../../src/agent/speaker.ts";
-import { type ConversationState, newState } from "../../src/agent/state.ts";
-import { type Approval, pickNamed, runTurn } from "../../src/agent/turn.ts";
-import type { User } from "../../src/auth/tokens.ts";
+import type { Commerce, ToolResult } from "../../src/backend/agent/commerce.ts";
+import type { ChatEvent } from "../../src/shared/events.ts";
+import type { Model, ToolCall } from "../../src/backend/agent/gemini.ts";
+import type { DishFacts } from "../../src/shared/food.ts";
+import { buildSteps, TOOLS } from "../../src/backend/agent/prompt.ts";
+import { honest } from "../../src/backend/agent/speaker.ts";
+import { type ConversationState, newState } from "../../src/backend/agent/state.ts";
+import { type Approval, pickNamed, runTurn } from "../../src/backend/agent/turn.ts";
+import type { User } from "../../src/backend/auth/tokens.ts";
 
 // Small stand-ins for the model and the MCP server. They exist only in tests.
 const user = { id: "u", diet: "veg", allergens: ["peanut"], city: "Pune", budget: 3000, address: "12 Secret Street" } as unknown as User;

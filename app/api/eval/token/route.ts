@@ -1,7 +1,7 @@
-import { createEvalUser, profileInput } from "@/src/auth/profile.ts";
-import { issueToken } from "@/src/auth/tokens.ts";
-import { errorResponse, readJson } from "@/src/http.ts";
-import { limitAddress } from "@/src/rateLimit.ts";
+import { createEvalUser, profileInput } from "@/src/backend/auth/profile.ts";
+import { issueToken } from "@/src/backend/auth/tokens.ts";
+import { errorResponse, readJson } from "@/src/backend/http.ts";
+import { limitAddress } from "@/src/backend/rateLimit.ts";
 
 export const dynamic = "force-dynamic";
 

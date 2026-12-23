@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { createPause } from "../../src/agent/pause.ts";
+import { createPause } from "../../src/backend/agent/pause.ts";
 
 it("pauses after two failures in a row, tries again later, and recovers", () => {
   let time = 1000;

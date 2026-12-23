@@ -1,7 +1,7 @@
-import { findWebUser, profileInput, publicProfile, saveWebProfile } from "@/src/auth/profile.ts";
-import { requireWebSubject } from "@/src/auth/webSession.ts";
-import { assertSameOrigin } from "@/src/auth/sameOrigin.ts";
-import { errorResponse, readJson } from "@/src/http.ts";
+import { findWebUser, profileInput, publicProfile, saveWebProfile } from "@/src/backend/auth/profile.ts";
+import { requireWebSubject } from "@/src/backend/auth/webSession.ts";
+import { assertSameOrigin } from "@/src/backend/auth/sameOrigin.ts";
+import { errorResponse, readJson } from "@/src/backend/http.ts";
 
 export const dynamic = "force-dynamic";
 const noStore = { headers: { "Cache-Control": "no-store" } };

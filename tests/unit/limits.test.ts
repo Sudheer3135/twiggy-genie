@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { assertWithinLimits, limitsAfterOrder, updateLimits, wantsLessSpice, whyNotDish, type DishFacts, type Limits } from "../../src/agent/limits.ts";
+import { assertWithinLimits, limitsAfterOrder, updateLimits, wantsLessSpice, whyNotDish, type Limits } from "../../src/backend/agent/limits.ts";
+import type { DishFacts } from "../../src/shared/food.ts";
 
 const none: Limits = { exclude_allergens: [] };
 const read = (text: string, old = none) => updateLimits(old, text);

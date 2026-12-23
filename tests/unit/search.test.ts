@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { rankDishes, type Row } from "../../src/catalog/search.ts";
-import { searchInput } from "../../src/commerce/inputs.ts";
+import { rankDishes, type Row } from "../../src/backend/catalog/search.ts";
+import { searchInput } from "../../src/backend/commerce/inputs.ts";
 
 const restaurant = (over: Partial<Row["restaurant"]> = {}): Row["restaurant"] => ({
   id: "R900", name: "Test Kitchen", city: "Pune", cuisine: "Chinese", description: "", lat: 0, lng: 0,
