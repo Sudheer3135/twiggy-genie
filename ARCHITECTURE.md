@@ -33,6 +33,8 @@ One Next.js app, one Postgres database. The MCP layer only checks input and form
 | What counts as a yes | `src/agent/consent.ts` |
 | Checks around the model's tool calls | `src/agent/tools.ts` |
 | Gemini, in one file | `src/agent/gemini.ts` |
+| Website: page, parts and chat state | `app/page.tsx`, `app/ui/`, `app/ui/useChat.ts` |
+| Reasons on a dish card | `src/catalog/why.ts` |
 | Tables | `migrations/` |
 
 ## Trust boundaries
@@ -89,6 +91,19 @@ already used. A unique constraint on `orders.confirmation_digest` is the backup.
 
 No timer runs in the background. The status is calculated from `placed_at` and the database clock, so restarts lose nothing.
 Cancelling is one conditional `UPDATE`, so the time check and the change cannot be split by another request.
+
+The website follows an order at `/api/orders/{id}/events`. Each response sends the current status, tells the browser when the next
+stage is due, and closes. The browser's own `EventSource` then reconnects at that time. No connection stays open between stages,
+which saves server hours on the free plan. When the order is finished the server answers 204 and the browser stops.
+
+## Website
+
+- **Two paths, one set of rules.** Chat messages go to Genie. The Add and quantity buttons call the REST routes directly, because
+  a button press needs no AI. Both reach the same services.
+- **The bill card carries the ids.** Its button sends "yes" with that bill's ids. If the cart changed, the server refuses and
+  shows a new bill.
+- **The chat is kept in the browser tab** and is cleared when the person or the food profile changes.
+- **A demo is a normal account** with a random made-up address, so it needs no special rules.
 
 ## Trade-offs
 

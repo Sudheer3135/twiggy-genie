@@ -15,7 +15,8 @@ Orders and deliveries are simulations. No payment is ever taken.
 | Cart quantity set, remove and one-step swap | Working on the preview |
 | Simulated order tracking and cancellation | Working on the preview |
 | Gemini chat with streaming, multi-turn edits, bill approval and live cart | Working on the preview |
-| Live order tracking inside the chat, final design, voice | Not built yet |
+| Dish cards with reasons, tool steps, live order tracking, order again, phone and desktop design | Working on the preview |
+| Voice | Not built yet |
 | 40-case evaluation | Not run yet |
 
 ## Try the MCP server
@@ -67,7 +68,7 @@ For chat, copy `.env.example` to `.env.local` and add your own Gemini key. Every
 ```bash
 npm test                 # pure rules, no services needed
 npm run test:http        # real HTTP and a real MCP client; set TWIGGY_URL to test a deployment
-npm run test:browser     # sign-up, bill approval and cart, mobile and desktop
+npm run test:browser     # demo, account, chat, bill approval, cart and tracking, on a phone and a desktop size
 npm run eval:safety -- $URL   # attacks with the real model: skipped approval, injected text, removed allergies
 npm run test:db          # local only: changes prices and closes a restaurant between bill and checkout
 ```
@@ -86,6 +87,8 @@ Send a bearer token, or use the website's login cookie. They run the same code a
 | `GET /api/cart`, `POST /api/cart` | View or change the cart. Same body as `add_to_cart` |
 | `POST /api/orders/preview`, `POST /api/orders` | Bill, then place |
 | `GET /api/orders`, `GET /api/orders/{id}` | List, track |
+| `GET /api/orders/{id}/events` | Status as server-sent events, for the website's live tracker |
+| `GET /api/orders/again` | Past dishes that can still be ordered with today's profile |
 | `POST /api/orders/{id}/cancel` | Cancel |
 
 ## Cart edits with `add_to_cart`

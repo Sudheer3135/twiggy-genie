@@ -1,105 +1,85 @@
 "use client";
-import { type SubmitEvent, useEffect, useRef } from "react";
-import type { Bill } from "@/src/agent/events.ts";
-import { button } from "./api.ts";
+import { type KeyboardEvent, type ReactNode, type SubmitEvent, useEffect, useRef, useState } from "react";
+import type { CartView } from "@/src/commerce/types.ts";
+import { rupees } from "./api.ts";
+import { BillCard } from "./BillCard.tsx";
+import { countItems } from "./Cart.tsx";
+import { Dishes } from "./Dishes.tsx";
+import { SendIcon } from "./icons.tsx";
+import { OrderCard } from "./OrderCard.tsx";
+import { Steps } from "./Steps.tsx";
 import type { Message, useChat } from "./useChat.ts";
 
-const EXAMPLES = ["Something spicy under ₹300 in 30 minutes", "Suggest a dessert under ₹200", "Order a masala dosa"];
-const TOOL_LABELS: Record<string, string> = {
-  view_cart: "Checked your cart", search_restaurants: "Searched dishes", get_menu: "Read a menu", add_to_cart: "Changed the cart",
-  preview_order: "Prepared the bill", place_order: "Sent your approval", track_order: "Checked your order", cancel_order: "Asked to cancel",
-};
+const SLOW_AFTER_MS = 6_000;
+type Props = ReturnType<typeof useChat> & { cart: CartView | null; setCart: (cart: CartView) => void; openCart: () => void; welcome: ReactNode };
 
-function Tools({ message }: { message: Message }) {
-  if (message.tools.length === 0) return null;
-  return (
-    <ul aria-label="What Genie did" className="mb-2 space-y-1 text-sm text-stone-600">
-      {message.tools.map((tool) => (
-        <li key={tool.id}>
-          {TOOL_LABELS[tool.name] ?? tool.name}
-          {tool.status === "running" ? "…" : ` (${tool.ms} ms): ${tool.status === "ok" ? "" : "refused. "}${tool.summary}`}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function BillCard({ bill }: { bill: Bill }) {
-  return (
-    <section aria-label="Bill" className="mt-3 rounded-lg border border-stone-300 p-3">
-      <h3 className="font-semibold">{bill.restaurant?.name}</h3>
-      <ul>
-        {bill.lines.map((line) => (
-          <li key={line.dish_id} className="flex justify-between gap-4"><span>{line.quantity} × {line.name}</span><span>₹{line.line_total}</span></li>
-        ))}
-      </ul>
-      <p className="mt-2 flex justify-between border-t border-stone-300 pt-2 font-semibold"><span>Total</span><span>₹{bill.total}</span></p>
-      <p className="text-sm">About {bill.eta_minutes} minutes. No fees are added.</p>
-      <p className="text-sm text-stone-600">{bill.safety_note}</p>
-    </section>
-  );
-}
-
-export function Chat({ messages, busy, canApprove, ask }: ReturnType<typeof useChat>) {
-  const end = useRef<HTMLDivElement>(null);
-  useEffect(() => { end.current?.scrollIntoView({ block: "nearest" }); }, [messages]); // follows the text as it streams
+export function Chat({ messages, busy, canApprove, ask, cart, setCart, openCart, welcome }: Props) {
+  const log = useRef<HTMLDivElement>(null);
+  const following = useRef(true);
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!busy) return setSlow(false);
+    const timer = setTimeout(() => setSlow(true), SLOW_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [busy]);
+  // Stay at the bottom while content grows (text, bill, tracking), unless the person scrolled up to read.
+  useEffect(() => {
+    const box = log.current;
+    if (!box?.firstElementChild) return;
+    const observer = new ResizeObserver(() => { if (following.current && box.querySelector("article")) box.scrollTop = box.scrollHeight; });
+    observer.observe(box.firstElementChild);
+    return () => observer.disconnect();
+  }, []);
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = event.currentTarget;
-    void ask(String(new FormData(form).get("message")));
-    form.reset();
+    if (busy) return; // keep what was typed
+    following.current = true;
+    void ask(String(new FormData(event.currentTarget).get("message")));
+    event.currentTarget.reset();
+  }
+  function sendOnEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+    event.preventDefault();
+    event.currentTarget.form?.requestSubmit();
   }
 
+  const reply = (message: Message, index: number) => {
+    const latest = index === messages.length - 1;
+    const working = busy && latest;
+    return (
+      <article key={message.id} aria-label="Genie" className="max-w-[40rem] animate-arrive space-y-3">
+        {message.text && <p className="whitespace-pre-wrap">{message.text}</p>}
+        {(!working || !message.text) && <Steps tools={message.tools} working={working} slow={slow} />}
+        {message.suggestions.length > 0 && <Dishes items={message.suggestions} cart={cart} setCart={setCart} locked={busy} />}
+        {(message.bill || message.second) && <BillCard message={message} live={canApprove && latest} busy={working} ask={ask} />}
+        {message.order && <OrderCard id={message.order.order_id} total={message.order.total} refreshKey={busy ? 0 : messages.length - 1 - index} />}
+        {message.error && <p role="alert" className="font-semibold text-bad">{message.error}</p>}
+      </article>
+    );
+  };
+  const items = countItems(cart);
   return (
-    <section aria-label="Chat with Genie" className="flex min-h-[70vh] flex-col">
-      <div role="log" aria-busy={busy} className="flex-1 space-y-4 overflow-y-auto pb-4">
-        {messages.length === 0 && (
-          <div className="space-y-2">
-            <p>Tell me what you feel like eating, your budget and how fast you need it.</p>
-            {EXAMPLES.map((example) => (
-              <button key={example} type="button" className="mr-2 rounded-full border border-stone-400 px-3 py-1" onClick={() => void ask(example)}>{example}</button>
-            ))}
-          </div>
-        )}
-        {messages.map((message, index) => (
-          <article key={message.id} aria-label={message.from === "user" ? "You" : "Genie"}
-            className={message.from === "user" ? "ml-auto w-fit max-w-[85%] rounded-xl bg-amber-100 px-4 py-2" : "max-w-[95%] rounded-xl bg-white px-4 py-3"}>
-            <Tools message={message} />
-            <p className="whitespace-pre-wrap">{message.text || (busy && index === messages.length - 1 && message.from === "genie" ? "Thinking…" : "")}</p>
-            {message.suggestions.length > 0 && (
-              <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-                {message.suggestions.map(({ dish, why }) => (
-                  <li key={dish.id} className="rounded-lg border border-stone-300 p-3">
-                    <h3 className="font-semibold">{dish.name}, ₹{dish.price}</h3>
-                    <p className="text-sm">{dish.restaurant}</p>
-                    <p className="mt-2 text-sm font-medium">Why this fits</p>
-                    <ul className="text-sm">{why.map((reason) => <li key={reason}>{reason}</li>)}</ul>
-                    <button type="button" className="mt-2 underline disabled:opacity-60" disabled={busy}
-                      onClick={() => void ask(`Add ${dish.name} from ${dish.restaurant}`)}>Add to cart</button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {message.bill && <BillCard bill={message.bill} />}
-            {(message.bill || message.second) && (
-              <button type="button" className={`${button} mt-3`} disabled={!canApprove || index !== messages.length - 1}
-                onClick={() => void ask("Yes, place the order")}>
-                {message.second ? `Yes, place this ₹${message.second.total} order` : "Approve and place order"}
-              </button>
-            )}
-            {message.order && <p className="mt-2 text-sm">Order id: {message.order.order_id}</p>}
-            {message.error && <p role="alert" className="mt-2 text-red-800">{message.error}</p>}
-          </article>
-        ))}
-        <div ref={end} />
+    <section aria-label="Chat with Genie" className="flex min-h-0 flex-1 flex-col">
+      <div ref={log} onScroll={({ currentTarget: box }) => { following.current = box.scrollHeight - box.scrollTop - box.clientHeight < 80; }} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 lg:px-6">
+        <div role="log" aria-busy={busy} aria-label="Messages" className="space-y-6 py-5">
+          {messages.length === 0 ? welcome : messages.map((message, index) => message.from === "genie" ? reply(message, index)
+            : <article key={message.id} aria-label="You" className="ml-auto w-fit max-w-[85%] animate-arrive rounded-2xl rounded-br-md bg-wash px-4 py-2">{message.text}</article>)}
+        </div>
       </div>
-      <form onSubmit={submit} className="flex gap-2 border-t border-stone-300 pt-3">
-        <input name="message" aria-label="Message to Genie" maxLength={500} required autoComplete="off"
-          className="min-w-0 flex-1 rounded-lg border border-stone-400 bg-white px-3 py-2" placeholder="What would you like to eat?" />
-        <button type="submit" className={button} disabled={busy}>Send</button>
-      </form>
-      <p className="mt-2 text-sm text-stone-600">Genie uses Google Gemini, and Google may use messages to improve its products. Please do not share personal details here.</p>
+      <div className="border-t border-line bg-ivory px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:px-6">
+        {items > 0 && (
+          <button type="button" className="btn mb-3 w-full justify-between bg-ink text-paper lg:hidden" onClick={openCart}>
+            <span>{items} {items === 1 ? "item" : "items"}, {rupees(cart!.total)}</span><span>View cart</span>
+          </button>
+        )}
+        <form onSubmit={submit} className="flex items-end gap-2">
+          <textarea name="message" aria-label="Message to Genie" rows={1} maxLength={500} required autoComplete="off" enterKeyHint="send" onKeyDown={sendOnEnter}
+            className="field field-sizing-content max-h-32 min-h-12 resize-none py-2.5" placeholder="Something spicy under ₹300" />
+          <button type="submit" className="btn btn-main size-12 shrink-0 px-0" disabled={busy} aria-label="Send"><SendIcon /></button>
+        </form>
+        <p className="mt-2 text-xs text-soft">Genie uses Google Gemini, and Google may use messages to improve its products. Please do not share personal details here.</p>
+      </div>
     </section>
   );
 }

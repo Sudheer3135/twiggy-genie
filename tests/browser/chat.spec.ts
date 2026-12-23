@@ -1,36 +1,60 @@
-import { randomUUID } from "node:crypto";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 // Uses only the paths that need no AI, so the result does not depend on Gemini's free quota.
-test("bill, manual cart edit, stale approval, then one order", async ({ page, baseURL }) => {
+async function startWithDosa(page: Page, baseURL: string) {
   await page.goto("/");
-  await page.getByLabel("Email").fill(`test-${randomUUID()}@example.com`);
-  await page.getByLabel(/Password/).fill(randomUUID());
-  await page.getByRole("button", { name: "Create account" }).click();
-  await page.getByRole("button", { name: "Save profile" }).click();
-  await expect(page.getByText("Your cart is empty.")).toBeVisible();
-  const added = await page.request.post("/api/cart", { data: { dish_id: "D0001" }, headers: { Origin: baseURL! } });
+  await page.getByLabel(/Budget/).fill("1000");
+  await page.getByRole("button", { name: "Start ordering" }).click();
+  await expect(page.getByLabel("Message to Genie")).toBeVisible();
+  const added = await page.request.post("/api/cart", { data: { dish_id: "D0001" }, headers: { Origin: baseURL } });
   expect(added.ok()).toBe(true);
   await page.reload();
+}
+const say = async (page: Page, text: string) => {
+  await page.getByLabel("Message to Genie").fill(text);
+  await page.getByRole("button", { name: "Send" }).click();
+};
+// On a phone the cart is a sheet behind the bar with the total. On a desktop it is always open.
+async function openCart(page: Page) {
+  const bar = page.getByRole("button", { name: /View cart/ });
+  if (await bar.isVisible()) await bar.click();
+  return page.getByRole("dialog", { name: "Your cart" }).or(page.getByRole("complementary", { name: "Cart" })).filter({ visible: true });
+}
 
-  const cart = page.getByRole("region", { name: "Cart" });
-  const say = async (text: string) => {
-    await page.getByLabel("Message to Genie").fill(text);
-    await page.getByRole("button", { name: "Send" }).click();
-  };
-  await say("make it two");
-  await expect(cart).toContainText("₹686");
-  const approve = page.getByRole("button", { name: "Approve and place order" });
-  await expect(approve).toBeEnabled();
+test("bill, manual cart edit, closed bill, one order, live tracking, cancel", async ({ page, baseURL }) => {
+  await startWithDosa(page, baseURL!);
+  await say(page, "make it two");
+  const approve = page.getByRole("button", { name: /Approve and place order/ });
+  await expect(approve).toContainText("₹686");
 
-  await page.getByRole("button", { name: /One less/ }).click();
-  await expect(cart).toContainText("₹343");
-  await expect(approve).toBeDisabled();
+  const cart = await openCart(page);
+  await cart.getByRole("button", { name: /One less/ }).click();
+  await expect(cart.getByText("₹343").last()).toBeVisible();
+  await expect(approve).toHaveCount(0);
+  await expect(page.getByText("This bill is closed.")).toHaveCount(1);
+  await cart.getByRole("button", { name: "Review bill" }).click();
 
-  await say("place the order");
-  await expect(approve).toHaveCount(2);
-  await expect(approve.first()).toBeDisabled();
-  await approve.last().click();
+  await approve.dblclick(); // a double click must not order twice
   await expect(page.getByText(/Your order is placed. Total ₹343/)).toBeVisible();
-  await expect(cart).toContainText("Your cart is empty.");
+  const tracking = page.getByRole("region", { name: "Order tracking" });
+  await expect(tracking).toHaveCount(1);
+  await expect(tracking.getByRole("listitem").filter({ hasText: "Order placed" })).toHaveAttribute("aria-current", "step");
+  await expect(tracking.getByRole("listitem").filter({ hasText: "Restaurant accepted" })).toHaveAttribute("aria-current", "step", { timeout: 25_000 });
+
+  await page.reload(); // the chat and the order must survive a refresh
+  await tracking.getByRole("button", { name: "Cancel order" }).click();
+  await tracking.getByRole("button", { name: "Yes, cancel it" }).click();
+  await expect(tracking).toContainText("Cancelled at");
+});
+
+test("the page fits the screen and the cart opens from the keyboard", async ({ page, baseURL }) => {
+  await startWithDosa(page, baseURL!);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  const bar = page.getByRole("button", { name: /View cart/ });
+  if (!(await bar.isVisible())) return; // desktop has no sheet
+  await bar.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Your cart" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(bar).toBeFocused();
 });
