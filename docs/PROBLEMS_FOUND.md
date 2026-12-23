@@ -69,6 +69,8 @@
 - **Cause:** loading the session also closed any open sheet. In development React runs that first load twice, so the second one
   closed a sheet the user had just opened.
 - **Fix:** only a finished save, login or logout closes a sheet (`app/page.tsx`). The same test then passed 6 of 6 runs.
+- **My first fix was not complete:** it closed the sheet before the new session had loaded, so the old page was usable for a
+  moment. A slow live test showed it. The sheet now closes after loading.
 
 ## 23 Dec 2026: Genie ordered from the wrong restaurant (found by the first evaluation)
 

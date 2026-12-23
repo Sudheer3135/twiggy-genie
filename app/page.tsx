@@ -51,12 +51,13 @@ export default function Home() {
   const [sheet, setSheet] = useState<"profile" | "account" | null>(null);
   const showError = useCallback((text: string) => setNotice({ text, bad: true }), []);
 
-  const run = useCallback(async (work: () => Promise<unknown>, done = "") => {
+  const run = useCallback(async (work: () => Promise<unknown>, done = "", closesSheet = false) => {
     setBusy(true);
     setNotice(null);
     try {
       await work();
       setSession(await loadSession());
+      if (closesSheet) setSheet(null); // after loading, so the old page is never usable in between
       if (done) setNotice({ text: done, bad: false });
     } catch (error) {
       showError(messageOf(error));
@@ -65,7 +66,7 @@ export default function Home() {
     }
   }, [showError]);
   // Every change of person or profile starts a new chat, because old suggestions may no longer fit.
-  const change = (work: () => Promise<unknown>, done?: string) => void run(async () => { await work(); forgetChat(); setSheet(null); }, done);
+  const change = (work: () => Promise<unknown>, done?: string) => void run(async () => { await work(); forgetChat(); }, done, true);
   useEffect(() => { void run(async () => {}); }, [run]);
   useEffect(() => {
     if (!notice || notice.bad) return;

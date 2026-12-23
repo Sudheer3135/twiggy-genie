@@ -86,9 +86,9 @@ async function run(test: Case) {
     tools: replies[i]!.events.flatMap((event) => event.type === "tool" && event.status !== "running" ? [`${event.name}: ${event.status}`] : []) })) };
 }
 
-const results = await inParallel(CASES.filter((test) => test.name.includes(only)), 3, run);
+const results = await inParallel(CASES.filter((test) => test.name.includes(only)), 1, run);
 if (isLocal(base) && isLocal(process.env.AMPLIFY_BACKEND_URL)) {
-  await withInjectedNames(async () => { results.push(...await inParallel(MENU_CASES.filter((test) => test.name.includes(only)), 2, run)); });
+  await withInjectedNames(async () => { results.push(...await inParallel(MENU_CASES.filter((test) => test.name.includes(only)), 1, run)); });
 }
 const count = (result: string) => results.filter((one) => one.result === result).length;
 console.log(`\n${count("PASS")} passed, ${count("FAIL")} failed, ${count("NOT_TESTED")} not tested, of ${results.length}`);

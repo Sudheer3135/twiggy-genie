@@ -41,7 +41,7 @@ jobs:
             test-results
           if-no-files-found: ignore
   evals:
-    if: inputs.evals
+    if: ${{ inputs.evals && !cancelled() }}
     needs: test # one after the other, so the suites do not compete for the free Gemini quota
     runs-on: ubuntu-latest
     timeout-minutes: 20
