@@ -122,7 +122,7 @@ async function searchDishes(turn: Turn, input: unknown): Promise<ToolResult> {
       next: "Tell the user why, then offer up to 3 of these alternatives by name. Do not search again." } };
   }
   return { ok: true, data: { dishes: [], why_nothing: whyNothing(city, ruledOut, args.query ?? args.cuisine), nothing_else_fits: true,
-    next: `Tell the user why. No other food in ${city} fits all their limits either, so do not offer other food. Ask which limit they want to change.` } };
+    next: `Tell the user why. No other food in ${city} fits all their limits either, so do not offer other food. Ask if they want to change the price, time or taste. Never suggest changing an allergy or diet.` } };
 }
 
 // The model once turned "Spice House 7" into R007, which is another restaurant. So an id must come from a search, the cart or the user.

@@ -6,6 +6,10 @@ on:
       url:
         description: Address to test
         default: https://preview-gyca--twiggy-genie.amplify.app
+      evals:
+        description: Also run the 40 official requests and the Hinglish chats (uses free Gemini quota)
+        type: boolean
+        default: false
 permissions:
   contents: read
 env:
@@ -36,3 +40,19 @@ jobs:
             evals/results/safety-live.json
             test-results
           if-no-files-found: ignore
+  evals:
+    if: inputs.evals
+    needs: test # one after the other, so the suites do not compete for the free Gemini quota
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run eval:hinglish -- "$TWIGGY_URL"
+      - if: always()
+        run: npm run eval -- "$TWIGGY_URL"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: evals, path: evals/results }

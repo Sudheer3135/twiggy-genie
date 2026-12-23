@@ -35,6 +35,9 @@ One Next.js app, one Postgres database. The MCP layer only checks input and form
 | Gemini, in one file | `src/agent/gemini.ts` |
 | Website: page, parts and chat state | `app/page.tsx`, `app/ui/`, `app/ui/useChat.ts` |
 | Reasons on a dish card | `src/catalog/why.ts` |
+| Sentences that code writes, English and Hinglish | `src/agent/words.ts` |
+| Voice typing and reading aloud | `app/ui/useVoice.ts` |
+| Evaluation judge, runner and report | `evals/judge.ts`, `evals/official.ts`, `evals/report.ts` |
 | Tables | `migrations/` |
 
 ## Trust boundaries
@@ -45,6 +48,7 @@ One Next.js app, one Postgres database. The MCP layer only checks input and form
 - **Restaurant descriptions** are untrusted. Eight of them contain injected instructions, so no tool returns them.
   Names are untrusted too. Genie reads only the short title part of a name.
 - **Client claims** about price, total or availability are never accepted. The database decides.
+- **Restaurant ids** from the model are accepted only if a search, the cart or the user named them.
 - **Human consent:** the server proves that the protocol steps happened. It cannot prove that an external client really
   asked a person. Genie's own chat does check for a separate user message.
 - **The model** only proposes. It has no `place_order` tool, no database access and no way to change the profile.

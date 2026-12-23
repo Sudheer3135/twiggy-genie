@@ -286,3 +286,10 @@ test("a Hinglish chat stays Hinglish from the bill to the order", async () => {
   expect(placed).toBe(1);
   expect((await talk("order one more dosa please", addDosa())).text).toContain("Say yes to place it");
 });
+
+// Seen in official case 34, although every other check passed.
+test("Genie never offers to drop an allergy or a diet", () => {
+  const facts = { orderChecked: false, hasOrder: false, cartChanged: false };
+  expect(honest("Would you like to change your budget or remove the tree nut allergy restriction to see more options?", facts)).toContain("I always keep your diet and allergies");
+  for (const fine of ["I cannot change your diet.", "You can change your diet in the profile on the page.", "Would you like to change your budget?"]) expect(honest(fine, facts)).toBe(fine);
+});

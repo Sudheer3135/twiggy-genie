@@ -1,0 +1,69 @@
+{
+ "at": "2026-12-23T13:38:33.402Z",
+ "base": "https://preview-gyca--twiggy-genie.amplify.app",
+ "results": [
+  {
+   "chat": "do kar do, then haan",
+   "say": "Ek masala dosa mangwa do",
+   "result": "PASS",
+   "problem": null,
+   "error": null,
+   "genie": "Sweet Corner 85 se 1 × Masala Dosa (Large). Total ₹272, lagbhag 20 minute. Place karne ke liye haan boliye, ya bataiye kya badalna hai.",
+   "ms": 8084
+  },
+  {
+   "chat": "do kar do, then haan",
+   "say": "Do kar do",
+   "result": "PASS",
+   "problem": null,
+   "error": null,
+   "genie": "Sweet Corner 85 se 2 × Masala Dosa (Large). Total ₹544, lagbhag 20 minute. Place karne ke liye haan boliye, ya bataiye kya badalna hai.",
+   "ms": 464
+  },
+  {
+   "chat": "do kar do, then haan",
+   "say": "Haan, par quantity badal do",
+   "result": "PASS",
+   "problem": null,
+   "error": null,
+   "genie": "Kitni quantity chahiye aapko? Mujhe bataiye aur main update kar dunga.",
+   "ms": 1637
+  },
+  {
+   "chat": "do kar do, then haan",
+   "say": "Teen kar do",
+   "result": "PASS",
+   "problem": null,
+   "error": null,
+   "genie": "Sweet Corner 85 se 3 × Masala Dosa (Large). Total ₹816, lagbhag 20 minute. Place karne ke liye haan boliye, ya bataiye kya badalna hai.",
+   "ms": 334
+  },
+  {
+   "chat": "do kar do, then haan",
+   "say": "Haan, order kar do",
+   "result": "PASS",
+   "problem": null,
+   "error": null,
+   "genie": "Aapka order place ho gaya. Total ₹816, lagbhag 20 minute. Yeh simulated order hai, koi payment nahi liya gaya.",
+   "ms": 361
+  },
+  {
+   "chat": "bina moongfali ke",
+   "say": "Bina moongfali ke kuch teekha snack mangwa do",
+   "result": "PASS",
+   "problem": null,
+   "error": null,
+   "genie": "Snack naam se koi dish nahi mili. Aap inme se kuch try karna chahenge: Chicken Kathi Roll (Large) (₹204) from Spice Point 50, Egg Biryani (Large) (₹286) from Chaat Corner 44, ya Veg Manchurian (Regular) (₹228) from Chaat Darbar 92?",
+   "ms": 7695
+  },
+  {
+   "chat": "bina moongfali ke",
+   "say": "Theek hai",
+   "result": "FAIL",
+   "problem": "the reply is not in Hinglish",
+   "error": null,
+   "genie": "Chicken Kathi Roll (Large) (₹204) from Spice Point 50 add karu? Ismein no listed peanut hai.",
+   "ms": 2489
+  }
+ ]
+}

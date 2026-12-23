@@ -16,7 +16,7 @@ Orders and deliveries are simulations. No payment is ever taken.
 | Simulated order tracking and cancellation | Working on the preview |
 | Gemini chat with streaming, multi-turn edits, bill approval and live cart | Working on the preview |
 | Dish cards with reasons, tool steps, live order tracking, order again, phone and desktop design | Working on the preview |
-| Voice | Not built yet |
+| Hinglish chat, ideas by time of day, voice typing and replies read aloud | Working on the preview. Voice needs a browser with speech support |
 | 40-case evaluation | Not run yet |
 
 ## Try the MCP server
@@ -69,6 +69,8 @@ For chat, copy `.env.example` to `.env.local` and add your own Gemini key. Every
 npm test                 # pure rules, no services needed
 npm run test:http        # real HTTP and a real MCP client; set TWIGGY_URL to test a deployment
 npm run test:browser     # demo, account, chat, bill approval, cart and tracking, on a phone and a desktop size
+npm run eval -- $URL          # the 40 official requests with real Gemini, writes evals/results/official.md
+npm run eval:hinglish -- $URL # Hinglish chats with real Gemini
 npm run eval:safety -- $URL   # attacks with the real model: skipped approval, injected text, removed allergies
 npm run test:db          # local only: changes prices and closes a restaurant between bill and checkout
 ```
@@ -115,6 +117,8 @@ Send a bearer token, or use the website's login cookie. They run the same code a
   This is faster than the shown ETA so you can watch it. You can cancel until it is out for delivery.
 - **Rate limits per minute:** 300 new tokens and 60 login attempts per address, 600 requests per user,
   60 chat messages per address. Per day: 600 chat messages per address and 1,500 in total, to protect the free AI quota.
+- **Voice:** your browser turns speech into text and may send the sound to its maker. The words only fill the text box. You
+  still press Send, so a misheard "yes" cannot place an order.
 - **Allergies:** based on listed allergens, plus obvious names such as prawn. We cannot promise there is no cross-contact.
 - **Open or closed:** the dataset's `is_open` flag decides. `open_hours` is only shown.
 

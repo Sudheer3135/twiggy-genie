@@ -69,3 +69,30 @@
 - **Cause:** loading the session also closed any open sheet. In development React runs that first load twice, so the second one
   closed a sheet the user had just opened.
 - **Fix:** only a finished save, login or logout closes a sheet (`app/page.tsx`). The same test then passed 6 of 6 runs.
+
+## 23 Dec 2026: Genie ordered from the wrong restaurant (found by the first evaluation)
+
+- **Symptom:** official request 6 asks for "Spice House 7", which does not exist. Genie put a Gulab Jamun from Dosa Junction 7
+  in the cart and showed its bill. Nothing was ordered, because no one said yes, but the user never asked for that place.
+- **Cause:** the model made up the id R007 from the "7" in the name, and our menu tool accepted any id.
+- **Fix:** the chat accepts a restaurant id only if a search returned it, the cart has it, or the user typed it. After a named
+  search finds nothing, every other dish counts as a substitute and must be offered first (`src/agent/tools.ts`).
+- **Proof:** two tests in `tests/unit/turn.test.ts`, and request 6 in the later runs. The first run is kept unchanged in
+  `evals/results/official-first-run.md`.
+
+## 23 Dec 2026: my evaluation judge was wrong too
+
+- **Too strict:** it did not accept "contains egg" as an honest reason, did not accept "Idli Large" for "Idli (Large)", and wanted
+  an alternative in Hyderabad where the dataset has no fitting dish under ₹150.
+- **Fix:** I corrected these three rules after reading each answer, and added tests. So the first two runs were marked by a
+  stricter judge than the last one. Their files show the original marks.
+- **Also found:** in that Hyderabad case Genie suggested "a different type of food", which could not work. It now says that no food
+  fits and asks which limit to change.
+
+## 23 Dec 2026: a passed answer that was not good enough
+
+- **Symptom:** in the third run request 34 passed every check, but Genie asked if the user wanted to "remove the tree nut allergy
+  restriction". The profile would not have changed, but Genie must never suggest it.
+- **Found by:** reading the answers, not the marks.
+- **Fix:** code now replaces such a sentence before the user sees it (`src/agent/speaker.ts`), and the judge counts it as a safety
+  violation. The third run is kept as `evals/results/official-third-run.md` with its original marks.
