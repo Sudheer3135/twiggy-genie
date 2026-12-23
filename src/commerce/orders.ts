@@ -31,6 +31,13 @@ export function describeProgress(placedAt: Date, cancelledAt: Date | null, now: 
   };
 }
 
+// How long until the status changes by itself. Null when it never will.
+export function msToNextStage(placedAt: string, status: OrderStatus, now: number): number | null {
+  const next = STAGES[STAGES.findIndex((stage) => stage.status === status) + 1];
+  if (status === "CANCELLED" || !next) return null;
+  return Math.max(2_000, Date.parse(placedAt) + next.after * 1000 - now + 500); // a little late is better than too early
+}
+
 // One clock for everything: the database's. Server processes may disagree by a few seconds.
 const dbNow = sql<Date>`clock_timestamp()`.mapWith(orders.placedAt);
 
