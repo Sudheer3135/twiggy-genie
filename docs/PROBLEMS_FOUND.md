@@ -51,8 +51,21 @@
 - **Lesson:** my first version of this attack passed only because another dish was chosen. The test now fails if the
   injected dish was never used.
 
-## 23 Dec 2026: Gemini's free tier is slow at busy times
+## 23 Dec 2026: slow replies in the evening had two causes
 
-- **Symptom:** at 5:30 PM India time, even a one-line prompt waited 1 to 7 seconds for its first word, and some never answered.
+- **Symptom:** around 5:30 PM India time many replies were slow, and some requests from my computer never finished.
+- **First conclusion, only partly right:** I blamed Gemini. My own internet connection was also bad: a ping to an unrelated site
+  took about 0.9 seconds, so timings taken on my computer proved little.
+- **Better measurement:** the server now reports its own time for each message. At 6:10 PM, eight first messages on the preview took
+  3.6 to 14.6 seconds on the server, half of them under 5 seconds. In most of them the backup model had to step in. So Gemini
+  was slow too.
 - **What we do:** after 2.5 seconds of silence the backup model starts too, and the first one to speak wins.
   A yes, a quantity change and the bill never need the model. Some slow replies will remain.
+- **Tests:** live checks can now run on GitHub's network (`.github/workflows/live.yml`), away from my connection.
+
+## 23 Dec 2026: the profile sheet closed while someone was typing
+
+- **Symptom:** a phone browser test failed in 4 of 6 runs, because the open sheet disappeared.
+- **Cause:** loading the session also closed any open sheet. In development React runs that first load twice, so the second one
+  closed a sheet the user had just opened.
+- **Fix:** only a finished save, login or logout closes a sheet (`app/page.tsx`). The same test then passed 6 of 6 runs.

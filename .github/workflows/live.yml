@@ -1,0 +1,38 @@
+# Tests a deployed app from GitHub's network, so a slow home connection cannot fail them. Started by hand only. Needs no secrets.
+name: live
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Address to test
+        default: https://preview-gyca--twiggy-genie.amplify.app
+permissions:
+  contents: read
+env:
+  TWIGGY_URL: ${{ inputs.url }}
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: http, run: npm run test:http }
+          - { name: browser, run: npx playwright install --with-deps chromium && npm run test:browser }
+          - { name: safety, run: npm run eval:safety -- "$TWIGGY_URL" }
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: ${{ matrix.run }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            evals/results/safety-live.json
+            test-results
+          if-no-files-found: ignore

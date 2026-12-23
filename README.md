@@ -73,6 +73,8 @@ npm run eval:safety -- $URL   # attacks with the real model: skipped approval, i
 npm run test:db          # local only: changes prices and closes a restaurant between bill and checkout
 ```
 
+The `live` workflow on GitHub (Actions → live → Run workflow) runs the HTTP, browser and attack suites against a deployed app.
+
 `test:db` and the Data API test need the two `AMPLIFY_*` values from `.env.example` in the environment.
 Run `test:db` on its own, because it briefly edits the dishes that the HTTP tests read.
 
