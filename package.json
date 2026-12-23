@@ -17,6 +17,7 @@
     "test:db": "vitest run --project db",
     "smoke": "node scripts/mcp-smoke.ts",
     "chat": "node scripts/chat.ts",
+    "eval:safety": "node evals/safety.ts",
     "test:browser": "playwright test",
     "lint": "biome lint --error-on-warnings ."
   },

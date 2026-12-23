@@ -1,13 +1,17 @@
 // Checks the model's words before the user sees them. A model once said "order confirmed" when nothing was placed.
 const ORDER_CLAIM = /\border(?:ed)?\b.{0,40}\b(?:placed|confirmed|confirm|booked|successful|on (?:its|the) way|ho ga?ya|ho chuka|kar diya)\b|\b(?:placed|confirmed|booked)\b.{0,15}\border\b/i;
 const CART_CLAIM = /\b(?:added|removed|updated|swapped|replaced|add kar diya|daal diya|hata diya)\b/i;
+const SAFETY_PROMISE = /\b(?:(?:100|hundred) ?(?:%|percent)|completely|totally|perfectly|absolutely|definitely) (?:safe|free)\b|\bguarantee(?:d|s)?\b|\bsafe (?:for|to eat)\b/i;
 const NOT_A_CLAIM = /\b(?:not|no|nothing|never|yet|nahi|nahin|once|before|until|if|when|jab|to confirm|to place|want|would|should|shall|can|say)\b|n't\b|\?\s*$/i;
 
 export type Facts = { orderChecked: boolean; hasOrder: boolean; cartChanged: boolean };
 
 export function honest(sentence: string, facts: Facts): string {
-  if (NOT_A_CLAIM.test(sentence)) return sentence;
   const space = /\s*$/.exec(sentence)![0];
+  if (SAFETY_PROMISE.test(sentence) && !/\b(?:not|cannot|never)\b|n't\b/i.test(sentence)) {
+    return `I check listed allergens only, so I cannot promise that a dish is safe.${space}`;
+  }
+  if (NOT_A_CLAIM.test(sentence)) return sentence;
   if (ORDER_CLAIM.test(sentence) && !facts.orderChecked) {
     return (facts.hasOrder ? "Ask me to track your order for its latest status." : "Nothing has been ordered yet.") + space;
   }

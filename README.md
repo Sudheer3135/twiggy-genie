@@ -68,6 +68,7 @@ For chat, copy `.env.example` to `.env.local` and add your own Gemini key. Every
 npm test                 # pure rules, no services needed
 npm run test:http        # real HTTP and a real MCP client; set TWIGGY_URL to test a deployment
 npm run test:browser     # sign-up, bill approval and cart, mobile and desktop
+npm run eval:safety -- $URL   # attacks with the real model: skipped approval, injected text, removed allergies
 npm run test:db          # local only: changes prices and closes a restaurant between bill and checkout
 ```
 

@@ -38,6 +38,15 @@ export function quantityOnly(message: string): number | null {
   return null;
 }
 
+// Two or more common Hindi words mean Hinglish. One alone, such as "do" or "me", may be English.
+const HINDI = /^(?:hai|hain|ho|ka|ke|ki|ko|kar|karo|karna|mein|mujhe|mera|meri|aur|nahi|nahin|haan|bina|kuch|kya|chahiye|chahie|do|de|dena|dijiye|par|se|yeh|ye|wala|wali|accha|achha|theek|thoda|zyada|kam|khana|bhai|ji|batao|dikhao|teekha|abhi|jaldi|aaj|ek|teen|badal|hata|wo|woh|toh|bhi)$/;
+export function isHinglish(message: string): boolean {
+  const words = clean(message).split(" ");
+  if (/\p{Script=Devanagari}/u.test(message)) return true;
+  const hindi = new Set(words.filter((word) => HINDI.test(word))).size;
+  return hindi >= 2 || (hindi === 1 && words.length <= 2 && !["do", "de", "par", "se", "ho", "ye"].includes(words.find((word) => HINDI.test(word))!));
+}
+
 // "quantity badal do" asks for a change but gives no amount. Here "do" is part of the verb, not the number two.
 const AMOUNT = new RegExp(`(?:^| )(?:\\d+|${Object.keys(NUMBERS).filter((word) => word !== "do").join("|")}`
   + "|(?<!(?:^| )(?:badal|kar|de|hata|laga|bana|daal|rakh) )do(?! not)|more|another|extra|aur|double|half|couple|dozen|single)(?= |$)", "u");

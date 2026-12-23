@@ -1,5 +1,7 @@
 // Answers one user message. Code decides what is allowed; the model only helps to understand language.
 import { digest, type User } from "../auth/tokens.ts";
+import { plainName } from "../catalog/names.ts";
+import { whyItFits } from "../catalog/why.ts";
 import { AppError } from "../errors.ts";
 import type { Commerce } from "./commerce.ts";
 import { asksToOrder, isApproval, isRefusal, isVague, quantityOnly } from "./consent.ts";
@@ -95,8 +97,8 @@ async function showBill(turn: Turn, say: (text: string) => void, intro = ""): Pr
   const bill: Bill = { ...cart, confirmation_id, expires_at, safety_note };
   turn.cart = cart;
   turn.state.pending = { confirmation: digest(confirmation_id), second: null };
-  const items = bill.lines.map((line) => `${line.quantity} × ${line.name}`).join(", ");
-  say(`${lead}${items} from ${bill.restaurant!.name}. Total ₹${bill.total}, about ${bill.eta_minutes} minutes. `
+  const items = bill.lines.map((line) => `${line.quantity} × ${plainName(line.name)}`).join(", ");
+  say(`${lead}${items} from ${plainName(bill.restaurant!.name)}. Total ₹${bill.total}, about ${bill.eta_minutes} minutes. `
     + `${confirmations_required === 2 ? "It is above ₹2,000, so I will ask you twice. " : ""}Say yes to place it, or tell me what to change.`);
   turn.emit({ type: "bill", bill });
   return null;
@@ -113,7 +115,7 @@ async function justQuantity(turn: Turn, say: (text: string) => void): Promise<bo
     return true;
   }
   if (lines.length > 1) {
-    say(`Which one should I make ${quantity}: ${lines.map((line) => line.name).join(" or ")}?`);
+    say(`Which one should I make ${quantity}: ${lines.map((line) => plainName(line.name)).join(" or ")}?`);
     return true;
   }
   try {
@@ -197,15 +199,9 @@ function suggest(turn: Turn, answer: string): void {
   if (picks.length) turn.emit({ type: "suggestions", items: picks.map((dish) => explain(turn, dish)) });
 }
 
-// "Why this fits", built only from database facts.
 function explain({ user, state: { limits }, cart }: Turn, dish: DishFacts): Suggestion {
-  const avoided = [...new Set([...user.allergens, ...limits.exclude_allergens])];
-  const cap = Math.min(user.budget ?? Infinity, limits.max_total ?? Infinity);
-  const left = cap - cart.total - dish.price;
-  return { dish, why: [
-    `Spice ${dish.spice_level} of 5`,
-    ...(avoided.length ? [`No listed ${avoided.join(", ").replaceAll("_", " ")}`] : []),
-    ...(Number.isFinite(cap) && left >= 0 ? [`₹${left} left in your budget`] : []),
-    `About ${dish.eta_minutes} minutes`,
-  ] };
+  const caps = [user.budget, limits.max_total].filter((cap) => typeof cap === "number");
+  return { dish, why: whyItFits(dish, {
+    avoided: [...user.allergens, ...limits.exclude_allergens], cap: caps.length ? Math.min(...caps) : null, cartTotal: cart.total,
+  }) };
 }

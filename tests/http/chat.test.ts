@@ -50,6 +50,15 @@ test("above ₹2,000 one yes is not enough", async () => {
   expect(second.one("order")!.total).toBe(2058);
 });
 
+test("a double click on approve creates one order", async () => {
+  const token = await newToken();
+  await setCart(token, { dish_id: "D0001" });
+  const { conversation_id, confirmation_id } = await say(token, "place order");
+  const yes = { message: "yes", conversation_id, approval: { confirmation_id } };
+  await Promise.all([1, 2, 3, 4].map(async () => (await post(token, yes)).text()));
+  expect(await orders(token)).toBe(1);
+});
+
 test("a chat belongs to one user and answers one message at a time", async () => {
   const [mine, other] = await Promise.all([newToken(), newToken()]);
   await setCart(mine, { dish_id: "D0001" });

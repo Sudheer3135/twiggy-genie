@@ -41,6 +41,7 @@ One Next.js app, one Postgres database. The MCP layer only checks input and form
 - **Browser to database** is closed. Amplify's Data API serves only the `public` schema and our tables are in `commerce`.
   Our server connects as the table owner, so row-level security does not protect us there. Every query filters by user id.
 - **Restaurant descriptions** are untrusted. Eight of them contain injected instructions, so no tool returns them.
+  Names are untrusted too. Genie reads only the short title part of a name.
 - **Client claims** about price, total or availability are never accepted. The database decides.
 - **Human consent:** the server proves that the protocol steps happened. It cannot prove that an external client really
   asked a person. Genie's own chat does check for a separate user message.

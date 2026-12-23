@@ -62,8 +62,8 @@ function readPrice(text: string): number | undefined {
 const FOOD_WORD = `(?:${[...ALLERGEN_WORDS].map((word) => word.replaceAll("_", "[\\s-]")).sort((a, b) => b.length - a.length).join("|")})`;
 const FOOD_LIST = String.raw`${FOOD_WORD}(?:\s*(?:,|/|&|and|or|aur|ya|and no|or any)\s*(?:any\s+)?${FOOD_WORD})*`;
 const AVOID_RULES = [
-  new RegExp(String.raw`\b(?:no|without|bina|avoid|exclude|skip|allergic to|allergy to|allergy hai|(?:can'?t|cannot|don'?t|do not) (?:eat|have|want|add|like|take))\s+(?:any\s+|the\s+)?(${FOOD_LIST})\b`, "gi"),
-  new RegExp(String.raw`\b(${FOOD_LIST})(?:[\s-]*free\b|\s+(?:allergy|allergic|ke bina|ke bagair|nahi|nahin|mat)\b)`, "gi"),
+  new RegExp(String.raw`\b(?:no|without|bina|avoid|exclude|skip|(?:allergic|allergy|intolerant) (?:to|of)|allergy hai|(?:can'?t|cannot|don'?t|do not) (?:eat|have|want|add|like|take))\s+(?:any\s+|the\s+)?(${FOOD_LIST})\b`, "gi"),
+  new RegExp(String.raw`\b(${FOOD_LIST})(?:[\s-]*free\b|\s+(?:allergy|allergic|intoleran(?:t|ce)|(?:se |ki )allergy|ke bina|ke bagair|nahi|nahin|mat)\b)`, "gi"),
 ];
 
 function readAllergens(text: string): Allergen[] {

@@ -56,6 +56,16 @@ it("tracks and cancels an order, and hides it from other users", async () => {
   expect(new Set(results.map((result) => JSON.stringify(result.timeline))).size).toBe(1);
 });
 
+it("gives every one of ten simultaneous cancels the same answer", async () => {
+  const client = await newClient();
+  await call(client, "add_to_cart", { dish_id: "D0001" });
+  const { confirmation_id } = await call(client, "preview_order");
+  const { order_id } = await call(client, "place_order", { confirmation_id });
+  const replies = await Promise.all(Array.from({ length: 10 }, () => call(client, "cancel_order", { order_id })));
+  expect(new Set(replies.map((reply) => `${reply.status} ${reply.timeline.at(-1).at}`)).size).toBe(1);
+  expect(replies[0].status).toBe("CANCELLED");
+});
+
 it("offers the same operations over REST", async () => {
   const [mine, theirs] = await Promise.all([newToken({ budget: 500 }), newToken()]);
   const rest = async (method: string, path: string, body?: unknown, token = mine) => {

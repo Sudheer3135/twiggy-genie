@@ -1,11 +1,13 @@
 // Runs the model's tool calls. The model only proposes; the checks here and in the MCP server decide.
 import { z } from "zod";
 import type { User } from "../auth/tokens.ts";
+import { plainName } from "../catalog/names.ts";
 import type { CartView } from "../commerce/types.ts";
 import { AppError } from "../errors.ts";
 import type { Commerce, ToolResult } from "./commerce.ts";
 import { asksToCancelOrder, namesAmount } from "./consent.ts";
 import type { ChatEvent } from "./events.ts";
+import { ALLERGENS } from "../policy/policy.ts";
 import { assertWithinLimits, type DishFacts, wantsLessSpice, whyNotDish } from "./limits.ts";
 import { type ConversationState, remember } from "./state.ts";
 
@@ -34,6 +36,7 @@ const searchArgs = z.object({
   query: optional(z.string().trim().max(100)), cuisine: optional(z.string().trim().max(40)),
   min_spice: optional(count.min(0).max(5)), max_spice: optional(count.min(0).max(5)),
   max_price: optional(count.positive()), max_eta_minutes: optional(count.positive()),
+  avoid_allergens: optional(z.array(z.enum(ALLERGENS)).max(7)),
 });
 const cartArgs = z.object({
   action: z.enum(["add", "set", "remove", "replace"]), dish_id: z.string(),
@@ -61,7 +64,7 @@ async function findDishes(turn: Turn, filters: Filters): Promise<Found> {
     ({ ruled_out: ruledOut, city } = result.data);
     for (const { dishes, ...restaurant } of result.data.restaurants) {
       const facts: DishFacts[] = dishes.map((dish: Omit<DishFacts, "restaurant_id" | "restaurant">) =>
-        ({ ...dish, restaurant_id: restaurant.id, restaurant: restaurant.name }));
+        ({ ...dish, name: plainName(dish.name), restaurant_id: restaurant.id, restaurant: plainName(restaurant.name) }));
       groups.push(facts.filter((dish) => whyNotDish(turn.state.limits, dish) === null));
     }
     if (!result.data.has_more || groups.flat().length >= 3) break;
@@ -86,6 +89,8 @@ function whyNothing(city: string, ruledOut: Record<string, number>): string {
 async function searchDishes(turn: Turn, input: unknown): Promise<ToolResult> {
   const args = searchArgs.parse(input);
   const { limits } = turn.state;
+  // A second pair of eyes for allergies our word rules may miss. The model can add one, but never remove one.
+  limits.exclude_allergens = [...new Set([...limits.exclude_allergens, ...(args.avoid_allergens ?? [])])].sort();
   const filters: Filters = {
     ...(args.query && { query: args.query }), ...(args.cuisine && { cuisine: args.cuisine }), min_spice: args.min_spice,
     max_spice: lowest(args.max_spice, await spiceCeiling(turn)),
@@ -122,13 +127,13 @@ async function restaurantMenu(turn: Turn, restaurantId: string): Promise<ToolRes
   if (!result.ok) return result;
   const { restaurant } = result.data;
   const all: (DishFacts & { fits_profile: boolean; available: boolean })[] = result.data.dishes.map(
-    (dish: object) => ({ ...dish, restaurant_id: restaurant.id, restaurant: restaurant.name }));
+    (dish: DishFacts) => ({ ...dish, name: plainName(dish.name), restaurant_id: restaurant.id, restaurant: plainName(restaurant.name) }));
   const dishes = all.filter((dish) => dish.fits_profile && dish.available && whyNotDish(turn.state.limits, dish) === null)
     .map(({ id, name, restaurant_id, restaurant: place, price, veg_type, jain_friendly, spice_level, listed_allergens, rating, eta_minutes }) =>
       ({ id, name, restaurant_id, restaurant: place, price, veg_type, jain_friendly, spice_level, listed_allergens, rating, eta_minutes }));
   remember(turn.state, dishes);
   turn.found.push(...dishes);
-  return { ok: true, data: { restaurant: { id: restaurant.id, name: restaurant.name, is_open: restaurant.is_open }, dishes, hidden_because_they_do_not_fit: all.length - dishes.length } };
+  return { ok: true, data: { restaurant: { id: restaurant.id, name: plainName(restaurant.name), is_open: restaurant.is_open }, dishes, hidden_because_they_do_not_fit: all.length - dishes.length } };
 }
 
 // Facts for dishes in the cart. A dish added by hand may be unknown to this chat, so its menu is read.
@@ -139,7 +144,7 @@ export async function factsFor(turn: Turn, ids: string[]): Promise<DishFacts[]> 
     if (result.ok) {
       const { restaurant, dishes } = result.data;
       remember(turn.state, dishes.filter((dish: DishFacts) => ids.includes(dish.id))
-        .map((dish: DishFacts) => ({ ...dish, restaurant_id: restaurant.id, restaurant: restaurant.name })));
+        .map((dish: DishFacts) => ({ ...dish, name: plainName(dish.name), restaurant_id: restaurant.id, restaurant: plainName(restaurant.name) })));
     }
   }
   return ids.map((id) => {
@@ -190,8 +195,8 @@ export async function orderAction(turn: Turn, name: "track_order" | "cancel_orde
   const result = await turn.commerce.call(name, { order_id: turn.state.lastOrderId });
   if (!result.ok) return result;
   const { status, total, eta_minutes, can_cancel, restaurant, lines } = result.data;
-  return { ok: true, data: { status, total, eta_minutes, can_cancel, restaurant: restaurant.name,
-    items: lines.map((line: { name: string; quantity: number }) => `${line.quantity} × ${line.name}`), simulated: true } };
+  return { ok: true, data: { status, total, eta_minutes, can_cancel, restaurant: plainName(restaurant.name),
+    items: lines.map((line: { name: string; quantity: number }) => `${line.quantity} × ${plainName(line.name)}`), simulated: true } };
 }
 
 export async function runTool(turn: Turn, name: string, input: Record<string, unknown>): Promise<ToolResult> {
