@@ -1,6 +1,9 @@
-# Tests a deployed app from GitHub's network, so a slow home connection cannot fail them. Started by hand only. Needs no secrets.
+# Tests a deployed app from GitHub's network, so a slow home connection cannot fail them. Needs no secrets.
+# Started by hand, and once on 24 Dec at 13:45 India time, just after the free Gemini quota resets.
 name: live
 on:
+  schedule:
+    - cron: "15 8 24 12 *"
   workflow_dispatch:
     inputs:
       url:
@@ -13,7 +16,7 @@ on:
 permissions:
   contents: read
 env:
-  TWIGGY_URL: ${{ inputs.url }}
+  TWIGGY_URL: ${{ inputs.url || 'https://preview-gyca--twiggy-genie.amplify.app' }}
 jobs:
   test:
     strategy:
@@ -41,7 +44,7 @@ jobs:
             test-results
           if-no-files-found: ignore
   evals:
-    if: ${{ inputs.evals && !cancelled() }}
+    if: ${{ (inputs.evals || github.event_name == 'schedule') && !cancelled() }}
     needs: test # one after the other, so the suites do not compete for the free Gemini quota
     runs-on: ubuntu-latest
     timeout-minutes: 20

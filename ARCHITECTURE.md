@@ -70,6 +70,26 @@ A yes places an order only if the whole message is a clear yes, it comes right a
 
 The model's sentences are checked before they are shown, so it cannot claim that an order was placed when it was not.
 
+## Tables
+
+```mermaid
+erDiagram
+  users ||--o{ tokens : "has digests of"
+  users ||--o| carts : has
+  carts ||--o{ cart_lines : holds
+  users ||--o{ confirmations : "was shown"
+  confirmations ||--o| orders : "approves one"
+  users ||--o{ orders : places
+  orders ||--|{ order_lines : "keeps price of"
+  users ||--o{ conversations : has
+  restaurants ||--o{ dishes : sells
+  dishes ||--o{ cart_lines : "is in"
+  dishes ||--o{ order_lines : "is in"
+```
+
+`rate_limits` stands alone. Prices are whole rupees. The database itself refuses a quantity outside 1 to 50, an unknown diet or
+allergen, and a second order for the same confirmation.
+
 ## Checkout
 
 ```mermaid
@@ -108,6 +128,13 @@ which saves server hours on the free plan. When the order is finished the server
   shows a new bill.
 - **The chat is kept in the browser tab** and is cleared when the person or the food profile changes.
 - **A demo is a normal account** with a random made-up address, so it needs no special rules.
+
+## Deployment assumptions
+
+- One Amplify app in Mumbai (`ap-south-1`) on the free plan. Preview and production have separate databases and settings.
+- Migrations run before each release and only add things, so the previous version keeps working and a rollback is safe.
+- Servers keep nothing important in memory. Only the one-minute Gemini pause lives there, and losing it does no harm.
+- Free limits, checks and recovery steps are in [docs/OPERATIONS.md](docs/OPERATIONS.md).
 
 ## Trade-offs
 

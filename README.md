@@ -97,6 +97,18 @@ server needed 5.7 seconds for a typical request (p95 11.2), with 2.6 MCP calls a
 We corrected the judge between runs, so the runs are not marked by exactly the same rules. The story of each problem is in
 [PROBLEMS_FOUND.md](docs/PROBLEMS_FOUND.md).
 
+## Where to find each part
+
+| Asked for | Evidence |
+|---|---|
+| MCP server with 8 tools | `src/mcp/server.ts`, `tests/http/mcp.test.ts`, `npm run smoke` |
+| Agent: clear questions, edits, streaming | `src/agent/turn.ts`, `tests/unit/turn.test.ts`, `tests/http/chat.test.ts` |
+| Commerce: search, cart, bill, order, cancel | `src/commerce/`, `tests/http/checkout.test.ts`, `tests/http/cart-edits.test.ts` |
+| Guardrails | `src/policy/policy.ts`, `src/agent/tools.ts`, `tests/db/changes-after-preview.test.ts`, `evals/results/safety-live.json` |
+| Accounts and private data | `src/auth/`, `tests/http/web-auth.test.ts`, `tests/http/data-api.test.ts` |
+| Evaluation | `evals/`, results above |
+| Engineering | [CI](.github/workflows/ci.yml), `migrations/`, `/api/health`, [Operations](docs/OPERATIONS.md) |
+
 ## REST routes
 
 Send a bearer token, or use the website's login cookie. They run the same code as the MCP tools.
@@ -141,4 +153,4 @@ Send a bearer token, or use the website's login cookie. They run the same code a
 - **Allergies:** based on listed allergens, plus obvious names such as prawn. We cannot promise there is no cross-contact.
 - **Open or closed:** the dataset's `is_open` flag decides. `open_hours` is only shown.
 
-More: [ARCHITECTURE.md](ARCHITECTURE.md) · [AI usage](docs/AI_USAGE.md)
+More: [ARCHITECTURE.md](ARCHITECTURE.md) · [Operations](docs/OPERATIONS.md) · [AI usage](docs/AI_USAGE.md)
