@@ -23,7 +23,15 @@ it.skipIf(!url || !key)("hides every business table from visitors and signed-in 
       { label: `read ${schema}.${table}`, init: { headers: { ...headers, "Accept-Profile": schema } }, table },
       { label: `write ${schema}.${table}`, init: { method: "POST", body: "{}", headers: { ...headers, "Content-Profile": schema } }, table },
     ])));
-  const statuses = await Promise.all(attempts.map(async ({ label, init, table }) =>
-    ({ label, status: (await fetch(`${url}/rest/${table}`, init)).status })));
-  expect(statuses.filter(({ status }) => status < 400 || status >= 500)).toEqual([]);
+  const statuses: string[] = [];
+  // A few at a time: all 88 at once made the local login service answer 503.
+  for (let start = 0; start < attempts.length; start += 8) {
+    statuses.push(...await Promise.all(attempts.slice(start, start + 8).map(async ({ label, init, table }) => {
+      const response = await fetch(`${url}/rest/${table}`, init);
+      return `${label}: ${response.status} ${(await response.text()).slice(0, 200)}`;
+    })));
+  }
+  expect(statuses).toHaveLength(88);
+  // Each must be refused (4xx). A server error (5xx) proves nothing, so it fails too, and the message shows which it was.
+  expect(statuses.filter((line) => !/: 4\d\d /.test(line))).toEqual([]);
 });

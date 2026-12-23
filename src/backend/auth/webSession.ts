@@ -9,11 +9,23 @@ function backend() {
   return { url, key };
 }
 
-export async function getWebSubject(request: Request): Promise<string | null> {
+const CHECK_MS = 5_000;
+const CHECKS = 2;
+
+// "Not logged in" and "the login service did not answer" are different. The library returns no user for both,
+// so its error decides. Asking who someone is changes nothing, so it is safe to ask twice.
+export async function getWebSubject(request: Request, checkMs = CHECK_MS): Promise<string | null> {
   const { url, key } = backend();
-  const auth = createServerAuth({ baseUrl: `${url}/auth`, publishableKey: key, cookies: request });
-  const { data } = await auth.getUser();
-  return data.user?.id ?? null;
+  for (let check = 1; check <= CHECKS; check++) {
+    const auth = createServerAuth({ baseUrl: `${url}/auth`, publishableKey: key, cookies: request });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const tooLate = new Promise<null>((resolve) => { timer = setTimeout(resolve, checkMs, null); });
+    const result = await Promise.race([auth.getUser(), tooLate]).finally(() => clearTimeout(timer));
+    if (result?.data.user) return result.data.user.id;
+    if (result && (!result.error || result.error.status === 401 || result.error.status === 403)) return null;
+    console.error("login check failed:", result?.error?.status ?? "no answer");
+  }
+  throw new AppError("AUTH_UNAVAILABLE", "We could not check your login right now. Please try again in a moment.");
 }
 
 export async function requireWebSubject(request: Request): Promise<string> {

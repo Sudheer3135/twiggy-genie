@@ -9,18 +9,34 @@ const STAGES = [
 ] as const;
 const clock = (time: string) => new Date(time).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
 
+const RETRIES_MS = [2_000, 5_000, 10_000, 20_000, 30_000];
+
 // EventSource reconnects by itself when the server says so, and sends the last status it saw.
+// After an error page (for example 503) it gives up for good, so then we start a new one, a few times.
 function useTracking(id: string) {
   const [order, setOrder] = useState<TrackedOrder | null>(null);
   const [visit, setVisit] = useState(0);
   useEffect(() => {
-    const events = new EventSource(`/api/orders/${id}/events`);
-    events.onmessage = ({ data }) => {
-      const next: TrackedOrder = JSON.parse(data);
-      setOrder(next);
-      if (next.status === "DELIVERED" || next.status === "CANCELLED") events.close();
+    let events: EventSource;
+    let timer: ReturnType<typeof setTimeout>;
+    let failures = 0;
+    const connect = () => {
+      events = new EventSource(`/api/orders/${id}/events`);
+      events.onmessage = ({ data }) => {
+        failures = 0;
+        const next: TrackedOrder = JSON.parse(data);
+        setOrder(next);
+        if (next.status === "DELIVERED" || next.status === "CANCELLED") events.close();
+      };
+      events.onerror = () => {
+        const wait = RETRIES_MS[failures];
+        if (events.readyState !== EventSource.CLOSED || wait === undefined) return;
+        failures++;
+        timer = setTimeout(connect, wait);
+      };
     };
-    return () => events.close();
+    connect();
+    return () => { clearTimeout(timer); events.close(); };
   }, [id, visit]);
   return { order, refresh: () => setVisit((number) => number + 1) };
 }

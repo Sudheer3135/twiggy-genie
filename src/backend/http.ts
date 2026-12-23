@@ -6,7 +6,7 @@ import { AppError, type ErrorCode } from "./errors.ts";
 import { limitUser } from "./rateLimit.ts";
 
 const STATUS: Partial<Record<ErrorCode, number>> = {
-  UNAUTHORIZED: 401, AUTH_FAILED: 401, FORBIDDEN_ORIGIN: 403, INVALID_INPUT: 400, NOT_FOUND: 404, RATE_LIMITED: 429, MODEL_BUSY: 503,
+  UNAUTHORIZED: 401, AUTH_FAILED: 401, FORBIDDEN_ORIGIN: 403, INVALID_INPUT: 400, NOT_FOUND: 404, RATE_LIMITED: 429, MODEL_BUSY: 503, AUTH_UNAVAILABLE: 503,
 };
 
 export function errorResponse(error: unknown): Response {

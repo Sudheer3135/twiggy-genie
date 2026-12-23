@@ -74,3 +74,13 @@ test("spoken words wait in the box until the person sends them", async ({ page, 
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByText(/Your order is placed/)).toBeVisible();
 });
+
+test("tracking comes back after the server fails for a moment", async ({ page, baseURL }) => {
+  let failures = 2;
+  await page.route("**/api/orders/*/events", (route) => failures-- > 0 ? route.fulfill({ status: 503, body: "{}" }) : route.continue());
+  await startWithDosa(page, baseURL!);
+  await say(page, "place the order");
+  await page.getByRole("button", { name: /Approve and place order/ }).click();
+  await expect(page.getByRole("region", { name: "Order tracking" }).getByRole("listitem").filter({ hasText: "Order placed" })).toContainText(/\d+:\d+/, { timeout: 20_000 });
+  expect(failures).toBeLessThan(0); // both failures really happened
+});

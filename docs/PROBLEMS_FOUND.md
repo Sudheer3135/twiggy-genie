@@ -110,3 +110,12 @@
 - **Fix:** after two failures in a row we stop asking Gemini for one minute and answer at once (`src/backend/agent/pause.ts`). One address
   can send 200 messages a day, not 600.
 - **Still open:** the free quota itself. About 400 to 500 AI messages a day is the most this app can answer for all visitors together.
+
+## 24 Dec 2026: a slow login service looked like "logged out"
+
+- **Symptom:** with the computer under heavy load, a signed-in user got "Please log in first", and order tracking stopped updating.
+- **Cause:** the auth library returns "no user" both when nobody is logged in and when the login service fails. We ignored its error.
+  Also, the browser's EventSource never reconnects after an error page.
+- **Fix:** only a missing session or a 401/403 means logged out. Other failures are tried once more, then answered with 503 and an
+  honest message (`src/backend/auth/webSession.ts`). Tracking now reconnects (`src/frontend/components/OrderCard.tsx`).
+- **Proof:** `tests/unit/web-session.test.ts` with a pretend login service that fails or stays silent, and a browser test.
