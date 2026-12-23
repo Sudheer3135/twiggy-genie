@@ -98,3 +98,15 @@
 - **Found by:** reading the answers, not the marks.
 - **Fix:** code now replaces such a sentence before the user sees it (`src/agent/speaker.ts`), and the judge counts it as a safety
   violation. The third run is kept as `evals/results/official-third-run.md` with its original marks.
+
+## 23 Dec 2026: the evaluations used up the free Gemini quota
+
+- **Symptom:** in the fourth full run no model answered from request 29 on. Our log only said "timeout".
+- **Cause:** the free tier allows 500 requests a day for each model. One full run needs about 80, and races between the main and the
+  backup model add more. Google answers "429, limit reached" only after about 33 seconds, but we stop waiting after 20, so the
+  real reason never reached our log. I found it by asking Google directly with a longer wait.
+- **My wrong guesses before that:** I thought that parallel chats caused the "busy" answers, and added a third model call. The
+  guess was never proven, and the extra call only used more quota, so I removed it.
+- **Fix:** after two failures in a row we stop asking Gemini for one minute and answer at once (`src/agent/pause.ts`). One address
+  can send 200 messages a day, not 600.
+- **Still open:** the free quota itself. About 400 to 500 AI messages a day is the most this app can answer for all visitors together.

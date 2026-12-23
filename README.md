@@ -17,7 +17,7 @@ Orders and deliveries are simulations. No payment is ever taken.
 | Gemini chat with streaming, multi-turn edits, bill approval and live cart | Working on the preview |
 | Dish cards with reasons, tool steps, live order tracking, order again, phone and desktop design | Working on the preview |
 | Hinglish chat, ideas by time of day, voice typing and replies read aloud | Working on the preview. Voice needs a browser with speech support |
-| 40-case evaluation | Not run yet |
+| 40-case evaluation | Run four times on 23 Dec, see below. A run of the final code is still to come |
 
 ## Try the MCP server
 
@@ -80,6 +80,23 @@ The `live` workflow on GitHub (Actions → live → Run workflow) runs the HTTP,
 `test:db` and the Data API test need the two `AMPLIFY_*` values from `.env.example` in the environment.
 Run `test:db` on its own, because it briefly edits the dishes that the HTTP tests read.
 
+## Evaluation results
+
+The 40 official requests, each with a new user, the real app and real Gemini. A row passes only if every check passes.
+The checks use the official ZIP, not our app's rules (`evals/judge.ts`).
+
+| Run on 23 Dec | First try | After one retry of unanswered rows | What we learned |
+|---|---|---|---|
+| [1](evals/results/official-first-run.md) | 32 | 33 | A dish from the wrong restaurant, forgotten alternatives, a judge that was too strict |
+| [2](evals/results/official-second-run.md) | 35 | 38 | One dead-end reply, two more judge mistakes |
+| [3](evals/results/official-third-run.md) | 38 | **40** | One answer passed but offered to drop an allergy. Now blocked, and the judge checks it |
+| [4](evals/results/official-fourth-run.md) | 28 | 28 | All 28 answered rows passed. The free Gemini quota ran out for the other 12 |
+
+No run put a dish in the cart that breaks a diet, allergy or price limit, and none placed an order without a yes. In run 3 the
+server needed 5.7 seconds for a typical request (p95 11.2), with 2.6 MCP calls and about $0.001 at Google's list price.
+We corrected the judge between runs, so the runs are not marked by exactly the same rules. The story of each problem is in
+[PROBLEMS_FOUND.md](docs/PROBLEMS_FOUND.md).
+
 ## REST routes
 
 Send a bearer token, or use the website's login cookie. They run the same code as the MCP tools.
@@ -116,7 +133,9 @@ Send a bearer token, or use the website's login cookie. They run the same code a
 - **Orders:** accepted after 20 s, preparing after 60 s, out for delivery after 3 min, delivered after 5 min.
   This is faster than the shown ETA so you can watch it. You can cancel until it is out for delivery.
 - **Rate limits per minute:** 300 new tokens and 60 login attempts per address, 600 requests per user,
-  60 chat messages per address. Per day: 600 chat messages per address and 1,500 in total, to protect the free AI quota.
+  60 chat messages per address. Per day: 200 chat messages per address and 1,500 in total.
+- **Free AI quota:** Google allows 500 requests a day for each of our two models, and most messages need two. When the quota is used
+  up, chat says so until it resets (about 1:30 PM India time). Browsing, the cart, approving a bill and tracking still work.
 - **Voice:** your browser turns speech into text and may send the sound to its maker. The words only fill the text box. You
   still press Send, so a misheard "yes" cannot place an order.
 - **Allergies:** based on listed allergens, plus obvious names such as prawn. We cannot promise there is no cross-contact.

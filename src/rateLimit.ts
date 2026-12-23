@@ -6,7 +6,7 @@ import { AppError } from "./errors.ts";
 
 // Roomy enough for the official test suite, small enough to stop a runaway script.
 const PER_MINUTE = { token: 300, login: 60, user: 600, chat: 60 };
-const PER_DAY = { chat_day: 600, model_day: 1500 }; // protects the free Gemini quota
+const PER_DAY = { chat_day: 200, model_day: 1500 }; // one visitor must not use up the free Gemini quota of the day
 type Kind = keyof typeof PER_MINUTE | keyof typeof PER_DAY;
 const LIMITS: Record<Kind, number> = { ...PER_MINUTE, ...PER_DAY };
 

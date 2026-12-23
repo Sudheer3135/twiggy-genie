@@ -88,6 +88,7 @@ function whyNothing(city: string, ruledOut: Record<string, number>, what: string
 
 async function searchDishes(turn: Turn, input: unknown): Promise<ToolResult> {
   const args = searchArgs.parse(input);
+  if (/^(?:pure |only )?(?:jain|veg|vegetarian|non-?veg|gluten[ -]free)(?: food| meal)?$/i.test(args.query ?? "")) args.query = undefined; // a diet, not a food
   const { limits } = turn.state;
   // A second pair of eyes for allergies our word rules may miss. The model can add one, but never remove one.
   limits.exclude_allergens = [...new Set([...limits.exclude_allergens, ...(args.avoid_allergens ?? [])])].sort();

@@ -3,6 +3,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { GoogleGenAI } from "@google/genai";
 import { AppError } from "../errors.ts";
 import { eventsUntilAbort, orAbort } from "./deadline.ts";
+import { createPause } from "./pause.ts";
 
 export type ToolSpec = { type: "function"; name: string; description: string; parameters: Record<string, unknown> };
 export type ToolCall = { id: string; name: string; arguments: Record<string, unknown> };
@@ -96,12 +97,16 @@ export function firstToStart<T>(attempts: Attempt<T>[], waitMs: number): Promise
   return Promise.any(runs);
 }
 
+const pause = createPause(2, 60_000);
+const busy = () => new AppError("MODEL_BUSY", "Genie's AI is busy or out of free quota right now. "
+  + "Your cart is safe, and you can still browse, edit the cart, approve a bill and track orders.");
+
 export const gemini: Model = async (request) => {
-  // The main model is asked again last, because a call that stays silent for 5 seconds rarely wakes up, but a new one often answers.
-  const models = [process.env.GEMINI_MODEL, process.env.GEMINI_BACKUP_MODEL, process.env.GEMINI_MODEL].filter((name): name is string => !!name);
+  const models = [process.env.GEMINI_MODEL, process.env.GEMINI_BACKUP_MODEL].filter((name): name is string => !!name);
   if (models.length === 0 || !process.env.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY or GEMINI_MODEL is not set");
+  if (pause.active()) throw busy();
   try {
-    return await firstToStart(models.map((model) => async (stop, onStart) => {
+    const reply = await firstToStart(models.map((model) => async (stop, onStart) => {
       try {
         return await ask(model, { ...request, signal: AbortSignal.any([request.signal, stop]) }, onStart);
       } catch (error) {
@@ -110,8 +115,10 @@ export const gemini: Model = async (request) => {
         throw error;
       }
     }), BACKUP_AFTER_MS);
+    pause.worked();
+    return reply;
   } catch {
-    throw new AppError("MODEL_BUSY", "Genie's AI is busy or out of free quota right now. "
-      + "Your cart is safe, and you can still browse, edit the cart, approve a bill and track orders.");
+    if (!request.signal.aborted) pause.failed(); // a visitor who left is not a failure
+    throw busy();
   }
 };

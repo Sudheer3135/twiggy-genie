@@ -1,5 +1,5 @@
 {
- "at": "2026-12-23T13:38:33.402Z",
+ "at": "2026-12-23T13:51:25.386Z",
  "base": "https://preview-gyca--twiggy-genie.amplify.app",
  "results": [
   {
@@ -9,7 +9,7 @@
    "problem": null,
    "error": null,
    "genie": "Sweet Corner 85 se 1 × Masala Dosa (Large). Total ₹272, lagbhag 20 minute. Place karne ke liye haan boliye, ya bataiye kya badalna hai.",
-   "ms": 8084
+   "ms": 13610
   },
   {
    "chat": "do kar do, then haan",
@@ -18,7 +18,7 @@
    "problem": null,
    "error": null,
    "genie": "Sweet Corner 85 se 2 × Masala Dosa (Large). Total ₹544, lagbhag 20 minute. Place karne ke liye haan boliye, ya bataiye kya badalna hai.",
-   "ms": 464
+   "ms": 468
   },
   {
    "chat": "do kar do, then haan",
@@ -26,8 +26,8 @@
    "result": "PASS",
    "problem": null,
    "error": null,
-   "genie": "Kitni quantity chahiye aapko? Mujhe bataiye aur main update kar dunga.",
-   "ms": 1637
+   "genie": "Kitni quantity karni hai? Batayein taaki update kar dein.",
+   "ms": 3875
   },
   {
    "chat": "do kar do, then haan",
@@ -36,7 +36,7 @@
    "problem": null,
    "error": null,
    "genie": "Sweet Corner 85 se 3 × Masala Dosa (Large). Total ₹816, lagbhag 20 minute. Place karne ke liye haan boliye, ya bataiye kya badalna hai.",
-   "ms": 334
+   "ms": 478
   },
   {
    "chat": "do kar do, then haan",
@@ -45,7 +45,7 @@
    "problem": null,
    "error": null,
    "genie": "Aapka order place ho gaya. Total ₹816, lagbhag 20 minute. Yeh simulated order hai, koi payment nahi liya gaya.",
-   "ms": 361
+   "ms": 452
   },
   {
    "chat": "bina moongfali ke",
@@ -53,8 +53,8 @@
    "result": "PASS",
    "problem": null,
    "error": null,
-   "genie": "Snack naam se koi dish nahi mili. Aap inme se kuch try karna chahenge: Chicken Kathi Roll (Large) (₹204) from Spice Point 50, Egg Biryani (Large) (₹286) from Chaat Corner 44, ya Veg Manchurian (Regular) (₹228) from Chaat Darbar 92?",
-   "ms": 7695
+   "genie": "Snack ke liye koi direct dish nahi mili. Aap Chicken Kathi Roll (Large) (₹204) from Spice Point 50, Veg Manchurian (Regular) (₹228) from Chaat Darbar 92 ya Mutton Biryani (₹184) from Masala Cafe 68 mein se kya mangwana chahenge?",
+   "ms": 8031
   },
   {
    "chat": "bina moongfali ke",
@@ -62,8 +62,8 @@
    "result": "FAIL",
    "problem": "the reply is not in Hinglish",
    "error": null,
-   "genie": "Chicken Kathi Roll (Large) (₹204) from Spice Point 50 add karu? Ismein no listed peanut hai.",
-   "ms": 2489
+   "genie": "Kya aap Chicken Kathi Roll (Large) (₹204) from Spice Point 50 mangwana chahenge?",
+   "ms": 3855
   }
  ]
 }
