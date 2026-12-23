@@ -5,10 +5,11 @@ import { rupees } from "./api.ts";
 import { BillCard } from "./BillCard.tsx";
 import { countItems } from "./Cart.tsx";
 import { Dishes } from "./Dishes.tsx";
-import { SendIcon } from "./icons.tsx";
+import { MicIcon, SendIcon } from "./icons.tsx";
 import { OrderCard } from "./OrderCard.tsx";
 import { Steps } from "./Steps.tsx";
 import type { Message, useChat } from "./useChat.ts";
+import { useReadAloud, useVoice } from "./useVoice.ts";
 
 const SLOW_AFTER_MS = 6_000;
 type Props = ReturnType<typeof useChat> & { cart: CartView | null; setCart: (cart: CartView) => void; openCart: () => void; welcome: ReactNode };
@@ -17,6 +18,14 @@ export function Chat({ messages, busy, canApprove, ask, cart, setCart, openCart,
   const log = useRef<HTMLDivElement>(null);
   const following = useRef(true);
   const [slow, setSlow] = useState(false);
+  const box = useRef<HTMLTextAreaElement>(null);
+  const voice = useVoice((heard) => {
+    if (!box.current || !heard) return;
+    box.current.value = `${box.current.value} ${heard}`.trim().slice(0, 500);
+    box.current.focus();
+  });
+  const newest = messages.at(-1);
+  const aloud = useReadAloud(!busy && newest?.from === "genie" ? newest : undefined);
   useEffect(() => {
     if (!busy) return setSlow(false);
     const timer = setTimeout(() => setSlow(true), SLOW_AFTER_MS);
@@ -74,11 +83,18 @@ export function Chat({ messages, busy, canApprove, ask, cart, setCart, openCart,
           </button>
         )}
         <form onSubmit={submit} className="flex items-end gap-2">
-          <textarea name="message" aria-label="Message to Genie" rows={1} maxLength={500} required autoComplete="off" enterKeyHint="send" onKeyDown={sendOnEnter}
+          <textarea ref={box} name="message" aria-label="Message to Genie" rows={1} maxLength={500} required autoComplete="off" enterKeyHint="send" onKeyDown={sendOnEnter}
             className="field field-sizing-content max-h-32 min-h-12 resize-none py-2.5" placeholder="Something spicy under ₹300" />
+          {voice.canListen && (
+            <button type="button" className={`btn size-12 shrink-0 px-0 ${voice.listening ? "bg-ink text-paper" : "btn-quiet"}`} aria-pressed={voice.listening} aria-label="Speak your message" onClick={voice.toggle}><MicIcon /></button>
+          )}
           <button type="submit" className="btn btn-main size-12 shrink-0 px-0" disabled={busy} aria-label="Send"><SendIcon /></button>
         </form>
-        <p className="mt-2 text-xs text-soft">Genie uses Google Gemini, and Google may use messages to improve its products. Please do not share personal details here.</p>
+        <p role="status" className={voice.listening || voice.problem ? "mt-2 text-sm font-semibold" : "sr-only"}>{voice.listening ? "Listening. Your words appear in the box, then you press Send." : voice.problem}</p>
+        {voice.canListen && (
+          <label className="mt-1 flex min-h-11 w-fit items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-saffron-deep" checked={aloud.on} onChange={aloud.toggle} />Read replies aloud</label>
+        )}
+        <p className="mt-2 text-xs text-soft">{voice.canListen && "Your browser turns speech into text and may send the sound to its maker. "}Genie uses Google Gemini, and Google may use messages to improve its products. Please do not share personal details here.</p>
       </div>
     </section>
   );

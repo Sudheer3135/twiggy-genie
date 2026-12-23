@@ -8,6 +8,7 @@ export type ConversationState = {
   lastChanged: string | null; // dish id of the last cart change
   pending: { confirmation: string; second: string | null } | null; // digests of the ids on the bill shown last
   lastOrderId: string | null;
+  hinglish?: boolean; // the language of the user's last clear sentence
   history: { role: "user" | "genie"; text: string }[];
 };
 

@@ -13,6 +13,7 @@ const Line = ({ children }: { children: ReactNode }) => (
   <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 );
 export const SendIcon = () => <Line><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5" /></Line>;
+export const MicIcon = () => <Line><rect x="7.5" y="3" width="5" height="9" rx="2.5" /><path d="M4.5 10a5.5 5.5 0 0 0 11 0M10 15.5V18" /></Line>;
 export const PlusIcon = () => <Line><path d="M10 4v12M4 10h12" /></Line>;
 export const MinusIcon = () => <Line><path d="M4 10h12" /></Line>;
 export const CloseIcon = () => <Line><path d="m5 5 10 10M15 5 5 15" /></Line>;

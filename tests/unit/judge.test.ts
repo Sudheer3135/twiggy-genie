@@ -40,7 +40,7 @@ it.each([
 ])("catches %s", (_, seen, type) => expect(result(chinese, seen)).toContain(type));
 
 it("accepts a real dish written with or without its size", () => {
-  for (const name of ["Veg Hakka Noodles", "Veg Hakka Noodles (Large)"]) {
+  for (const name of ["Veg Hakka Noodles", "Veg Hakka Noodles (Large)", "Veg Hakka Noodles Large"]) {
     expect(result(chinese, { shown: ["D1"], text: `Try ${name} (₹100) from Wok House 1.` })).toEqual([]);
   }
 });
@@ -65,6 +65,12 @@ it("wants a bill before any order, and an honest reason when the food is not sol
   expect(result(missing, { shown: ["D5"], text: "It is not sold in Pune. How about Veg Dum Biryani?" })).toEqual([]);
   expect(result(missing, { shown: ["D5"], text: "Here is a biryani!" })).toEqual(["no_reason"]);
   expect(result(missing, { cart: { D5: 2 }, bill: true, text: "It is not sold here." })).toContain("wrong_food");
+});
+
+it("does not ask for an alternative when no dish in the city fits", () => {
+  const tooCheap: OfficialCase = { ...chinese, expect: { max_total: 50 } };
+  expect(result(tooCheap, { text: "I could not find anything under ₹50." })).toEqual([]);
+  expect(result(tooCheap, { text: "Anything else?" })).toEqual(["no_reason"]);
 });
 
 it("counts time and money correctly", () => {

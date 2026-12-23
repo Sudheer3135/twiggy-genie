@@ -181,7 +181,7 @@ test("a quantity is never guessed by the model", async () => {
 test("make it two asks which dish when that is unclear", async () => {
   expect((await talk("make it two")).text).toContain("Which dish");
   cart.set("D0001", 1).set("D0002", 1);
-  expect((await talk("do kar do")).text).toContain("Masala Dosa or Idli");
+  expect((await talk("do kar do")).text).toContain("Masala Dosa ya Idli");
   expect(calls.every((one) => one.name === "view_cart")).toBe(true);
 });
 
@@ -275,4 +275,14 @@ test("when a named restaurant is missing, nothing else is added without asking",
 test("alternatives are shown even if the model forgets them", async () => {
   const { events } = await talk("I want prawn curry", script([["search_dishes", { query: "prawn curry" }]], "Sorry, that is not available."));
   expect(events.some((event) => event.type === "suggestions" && event.items.length > 0)).toBe(true);
+});
+
+test("a Hinglish chat stays Hinglish from the bill to the order", async () => {
+  const first = await talk("ek dosa mangwa do bhai", addDosa());
+  expect(first.text).toContain("Cafe 12 se 1 × Masala Dosa. Total ₹200");
+  const two = await talk("do kar do", script(), first.approval);
+  expect(two.text).toContain("2 × Masala Dosa. Total ₹400");
+  expect((await talk("Yes, place the order", script(), two.approval)).text).toContain("Aapka order place ho gaya. Total ₹400");
+  expect(placed).toBe(1);
+  expect((await talk("order one more dosa please", addDosa())).text).toContain("Say yes to place it");
 });

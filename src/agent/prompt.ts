@@ -3,7 +3,7 @@ import type { User } from "../auth/tokens.ts";
 import { plainName } from "../catalog/names.ts";
 import type { CartView } from "../commerce/types.ts";
 import { type Step, textStep, type ToolSpec } from "./gemini.ts";
-import { isHinglish, wantsToOrder } from "./consent.ts";
+import { wantsToOrder } from "./consent.ts";
 import { ALLERGENS } from "../policy/policy.ts";
 import type { ConversationState } from "./state.ts";
 
@@ -72,6 +72,6 @@ export function buildSteps(user: User, state: ConversationState, cart: CartView,
   };
   return [
     ...state.history.map(({ role, text: said }) => textStep(role === "user" ? "user_input" : "model_output", said)),
-    textStep("user_input", `Current state (data from the app):\n${JSON.stringify(facts)}\n\nreply_language: ${isHinglish(message) ? "Hinglish" : "English"}\n${wantsToOrder(message) ? "The user is ordering. If they named any food, taste or meal, add the best fitting dish with change_cart. Do not list options.\n" : ""}\nUser message:\n${message}`),
+    textStep("user_input", `Current state (data from the app):\n${JSON.stringify(facts)}\n\nreply_language: ${state.hinglish ? "Hinglish" : "English"}\n${wantsToOrder(message) ? "The user is ordering. If they named any food, taste or meal, add the best fitting dish with change_cart. Do not list options.\n" : ""}\nUser message:\n${message}`),
   ];
 }

@@ -12,6 +12,7 @@ import { buildSteps, SYSTEM, TOOLS } from "./prompt.ts";
 import { createSpeaker, type Facts } from "./speaker.ts";
 import { addHistory, type ConversationState } from "./state.ts";
 import { changeCart, factsFor, runTool, type Turn } from "./tools.ts";
+import { chatLanguage, wordsFor } from "./words.ts";
 
 export type Approval = { confirmation_id: string; second_confirmation_id?: string };
 export type TurnInput = {
@@ -34,12 +35,14 @@ export async function runTurn(input: TurnInput): Promise<Usage> {
   emit({ type: "cart", cart: turn.cart });
 
   state.limits = updateLimits(state.limits, message);
+  state.hinglish = chatLanguage(state.hinglish, message);
+  const words = wordsFor(state.hinglish);
   const { pending } = state;
   state.pending = null; // a bill can be approved only by the very next message
   try {
     if (pending && isApproval(message)) await approve(turn, pending, input.approval, say);
-    else if (pending && isRefusal(message)) say("Okay, I have not placed it. Your cart is still here. What would you like to change?");
-    else if (pending && isVague(message)) await showBill(turn, say, "Just to be sure, I need a clear yes for this bill.");
+    else if (pending && isRefusal(message)) say(words.notPlaced);
+    else if (pending && isVague(message)) await showBill(turn, say, words.needClearYes);
     else if (asksToOrder(message) && turn.cart.lines.length > 0) await showBill(turn, say);
     else if (!(await justQuantity(turn, say))) await askModel(turn, input, usage, say);
   } finally {
@@ -51,10 +54,11 @@ export async function runTurn(input: TurnInput): Promise<Usage> {
 
 // The user said a clear yes right after a bill. The ids prove that this browser tab was showing that same bill.
 async function approve(turn: Turn, pending: NonNullable<ConversationState["pending"]>, approval: Approval | undefined, say: (text: string) => void) {
+  const words = wordsFor(turn.state.hinglish);
   const second = approval?.second_confirmation_id;
   const sameBill = approval !== undefined && digest(approval.confirmation_id) === pending.confirmation
     && (second ? digest(second) : null) === pending.second;
-  if (!sameBill) return showBill(turn, say, "Please check the latest bill before you approve it.");
+  if (!sameBill) return showBill(turn, say, words.checkLatest);
 
   const result = await turn.commerce.call("place_order", approval);
   if (result.ok) {
@@ -66,16 +70,16 @@ async function approve(turn: Turn, pending: NonNullable<ConversationState["pendi
     turn.emit({ type: "order", order_id, total, eta_minutes });
     const after = await turn.commerce.call("view_cart");
     if (after.ok) turn.emit({ type: "cart", cart: after.data });
-    return say(`Your order is placed. Total ₹${total}, about ${eta_minutes} minutes. This is a simulated order, so no payment was taken.`);
+    return say(words.placed(total, eta_minutes));
   }
   if (result.error.code === "SECOND_CONFIRMATION_REQUIRED") {
     const secondId = String(result.error.second_confirmation_id);
     turn.state.pending = { confirmation: pending.confirmation, second: digest(secondId) };
     turn.emit({ type: "second_confirmation", confirmation_id: approval.confirmation_id, second_confirmation_id: secondId, total: turn.cart.total });
-    return say(`This order is ₹${turn.cart.total}, which is above ₹2,000. Nothing is placed yet. Please say yes once more to place it.`);
+    return say(words.yesAgain(turn.cart.total));
   }
   if (["STALE_PREVIEW", "CONFIRMATION_EXPIRED"].includes(result.error.code)) {
-    return showBill(turn, say, `${result.error.message.replace(/ Preview again\.$/, "")} Nothing was placed. Here is a new bill.`);
+    return showBill(turn, say, words.newBill(result.error.message.replace(/ Preview again\.$/, "")));
   }
   return say(result.error.message);
 }
@@ -98,8 +102,7 @@ async function showBill(turn: Turn, say: (text: string) => void, intro = ""): Pr
   turn.cart = cart;
   turn.state.pending = { confirmation: digest(confirmation_id), second: null };
   const items = bill.lines.map((line) => `${line.quantity} × ${plainName(line.name)}`).join(", ");
-  say(`${lead}${items} from ${plainName(bill.restaurant!.name)}. Total ₹${bill.total}, about ${bill.eta_minutes} minutes. `
-    + `${confirmations_required === 2 ? "It is above ₹2,000, so I will ask you twice. " : ""}Say yes to place it, or tell me what to change.`);
+  say(lead + wordsFor(turn.state.hinglish).bill({ items, restaurant: plainName(bill.restaurant!.name), total: bill.total, minutes: bill.eta_minutes, twice: confirmations_required === 2 }));
   turn.emit({ type: "bill", bill });
   return null;
 }
@@ -108,23 +111,24 @@ async function showBill(turn: Turn, say: (text: string) => void, intro = ""): Pr
 async function justQuantity(turn: Turn, say: (text: string) => void): Promise<boolean> {
   const quantity = quantityOnly(turn.message);
   if (!quantity) return false;
+  const words = wordsFor(turn.state.hinglish);
   const { lines } = turn.cart;
   if (lines.length === 0) {
     if (turn.state.shown.length > 0) return false; // "it" may be a dish we just suggested
-    say(`Which dish would you like ${quantity} of? Your cart is empty right now.`);
+    say(words.whichDish(quantity));
     return true;
   }
   if (lines.length > 1) {
-    say(`Which one should I make ${quantity}: ${lines.map((line) => plainName(line.name)).join(" or ")}?`);
+    say(words.whichLine(quantity, lines.map((line) => plainName(line.name))));
     return true;
   }
   try {
     const result = await changeCart(turn, { action: "set", dish_id: lines[0]!.dish_id, quantity });
     if (result.ok) await showBill(turn, say);
-    else say(`${result.error.message} I left your cart as it was.`);
+    else say(words.cartKept(result.error.message));
   } catch (error) {
     if (!(error instanceof AppError)) throw error;
-    say(`${error.message} I left your cart as it was.`);
+    say(words.cartKept(error.message));
   }
   return true;
 }
@@ -144,7 +148,7 @@ async function askModel(turn: Turn, input: TurnInput, usage: Usage, say: (text: 
     usage.output_tokens += reply.outputTokens;
     if (!usage.models.includes(reply.model)) usage.models.push(reply.model);
     if (reply.calls.length === 0) {
-      if (!reply.text.trim()) say("Sorry, I did not get that. Which dish or cuisine would you like?");
+      if (!reply.text.trim()) say(wordsFor(turn.state.hinglish).notUnderstood);
       return suggest(turn, reply.text);
     }
 
@@ -170,7 +174,7 @@ async function askModel(turn: Turn, input: TurnInput, usage: Usage, say: (text: 
     // A cart change or checkout request ends the turn with a bill written by code, so its numbers are always right.
     if (problems === 0 && (changes > 0 || wantsBill)) {
       if (reply.text.trim()) say("\n\n");
-      if (turn.cart.lines.length === 0) return say("Your cart is empty now. What would you like to eat?");
+      if (turn.cart.lines.length === 0) return say(wordsFor(turn.state.hinglish).cartEmpty);
       await showBill(turn, say);
       return;
     }

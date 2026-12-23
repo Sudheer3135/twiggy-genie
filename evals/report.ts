@@ -8,7 +8,7 @@ export type CaseRecord = Verdict & OfficialCase & {
   attempt: number; result: Result; error: string | null; genie: string; tools: string[];
   ms: number | null; server_ms: number | null; mcp_calls: number | null; usage: Usage | null; approval?: Followup;
 };
-export type Run = { at: string; seconds: number; base: string; commit: string; dataset_sha256: string; planned: number; above_2000: Followup; records: CaseRecord[] };
+export type Run = { at: string; seconds: number; base: string; at_once: number; commit: string; dataset_sha256: string; planned: number; above_2000: Followup; records: CaseRecord[] };
 
 // Google's list price in US dollars for one million tokens, read on 23 Dec 2026. Thinking tokens count as output.
 const PRICES: Record<string, { input: number; output: number }> = {
@@ -53,7 +53,7 @@ Made by \`npm run eval\`. Do not edit by hand.
 | | |
 |---|---|
 | Started | ${run.at} (took ${run.seconds} s) |
-| App | ${run.base} |
+| App | ${run.base}, ${run.at_once} chat(s) at a time |
 | Code | commit ${run.commit} |
 | Models used | ${[...new Set(usages.flatMap((usage) => usage.models))].join(", ") || "unknown"} |
 | Dataset SHA-256 | \`${run.dataset_sha256}\` |

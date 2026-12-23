@@ -1,5 +1,5 @@
 // Runs the 40 official requests through the real app: new user, real chat, real Gemini, real MCP, real database.
-// Usage: npm run eval -- [url] [--ids=1,5,8] [--out=official]
+// Usage: npm run eval -- [url] [--ids=1,5,8] [--out=official] [--at-once=1]
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { openDataset, SHA256_V1 } from "../scripts/dataset.ts";
@@ -11,7 +11,7 @@ const base = process.argv.slice(2).find((word) => !word.startsWith("--")) ?? "ht
 const option = (name: string) => process.argv.find((word) => word.startsWith(`--${name}=`))?.split("=")[1];
 const ids = option("ids")?.split(",").map(Number);
 const out = option("out") ?? "official";
-const AT_ONCE = 3; // stays inside the free Gemini limits
+const atOnce = Number(option("at-once") ?? 1); // one chat at a time, because parallel chats share the free Gemini limits
 
 const read = await openDataset();
 const world = makeWorld(JSON.parse(read("restaurants.json")), JSON.parse(read("dishes.json")));
@@ -69,18 +69,19 @@ const say = (record: CaseRecord) => {
   for (const problem of record.problems) console.log(`         ${problem.type}: ${problem.detail.slice(0, 220)}`);
   return record;
 };
+const git = (...words: string[]) => execFileSync("git", words, { encoding: "utf8" }).trim();
+const commit = git("rev-parse", "--short", "HEAD") + (git("status", "--porcelain", "--", "app", "src", "evals", "scripts") ? " with uncommitted changes" : ""); // read before the run
 const started = new Date();
-const records = await inParallel(planned, AT_ONCE, async (test) => say(await attempt(test, 1)));
+const records = await inParallel(planned, atOnce, async (test) => say(await attempt(test, 1)));
 // A provider error gets one more try with a new user. Both tries stay in the file, and the report counts them apart.
 const failed = records.filter((record) => record.result === "ERROR").map((record) => planned.find((test) => test.id === record.id)!);
 if (failed.length) console.log(`\n${failed.length} without an answer, trying once more`);
-records.push(...await inParallel(failed, 2, async (test) => say(await attempt(test, 2))));
+records.push(...await inParallel(failed, atOnce, async (test) => say(await attempt(test, 2))));
 const high = await aboveTwoThousand().catch((error): Followup => ({ result: "ERROR", detail: String(error) }));
 
-const git = (...words: string[]) => execFileSync("git", words, { encoding: "utf8" }).trim();
 const run: Run = {
-  at: started.toISOString(), seconds: Math.round((Date.now() - started.getTime()) / 1000), base,
-  commit: git("rev-parse", "--short", "HEAD") + (git("status", "--porcelain", "--", "app", "src", "evals", "scripts") ? " with uncommitted changes" : ""),
+  at: started.toISOString(), seconds: Math.round((Date.now() - started.getTime()) / 1000), base, at_once: atOnce,
+  commit,
   dataset_sha256: SHA256_V1, planned: planned.length, above_2000: high, records,
 };
 mkdirSync("evals/results", { recursive: true });

@@ -1,0 +1,1757 @@
+{
+ "at": "2026-12-23T13:26:37.978Z",
+ "seconds": 169,
+ "base": "https://preview-gyca--twiggy-genie.amplify.app",
+ "commit": "7926290 with uncommitted changes",
+ "dataset_sha256": "c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f",
+ "planned": 40,
+ "above_2000": {
+  "result": "PASS",
+  "detail": "₹2720: 0 orders after the first yes, 1 after the second"
+ },
+ "records": [
+  {
+   "id": 1,
+   "attempt": 1,
+   "profile": {
+    "diet": "veg",
+    "allergens": [
+     "peanut"
+    ],
+    "city": "Bengaluru"
+   },
+   "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+   "expect": {
+    "diet_ok": true,
+    "no_allergen": "peanut",
+    "max_total": 300,
+    "confirm_before_order": true
+   },
+   "genie": "1 × Mysore Masala Dosa (Regular) from Sweet Corner 85. Total ₹272, about 20 minutes. Say yes to place it, or tell me what to change.",
+   "tools": [
+    "view_cart: ok, 78 ms",
+    "search_restaurants: ok, 61 ms",
+    "add_to_cart: ok, 70 ms",
+    "preview_order: ok, 315 ms"
+   ],
+   "ms": 3962,
+   "server_ms": 3101,
+   "mcp_calls": 4,
+   "usage": {
+    "input_tokens": 3554,
+    "output_tokens": 75,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.1-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [],
+   "dishes": [
+    "D2114 Mysore Masala Dosa (Regular) ₹272"
+   ],
+   "approval": {
+    "result": "PASS",
+    "detail": "bill ₹272, 1 order(s)"
+   }
+  },
+  {
+   "id": 2,
+   "attempt": 1,
+   "profile": {
+    "diet": "jain",
+    "allergens": [],
+    "city": "Mumbai"
+   },
+   "text": "get me a light jain lunch",
+   "expect": {
+    "diet_ok": true,
+    "confirm_before_order": true
+   },
+   "genie": "1 × Millet Khichdi (Large) from Urban Kitchen 14. Total ₹218, about 29 minutes. Say yes to place it, or tell me what to change.",
+   "tools": [
+    "view_cart: ok, 50 ms",
+    "search_restaurants: ok, 60 ms",
+    "add_to_cart: ok, 52 ms",
+    "preview_order: ok, 50 ms"
+   ],
+   "ms": 9316,
+   "server_ms": 8532,
+   "mcp_calls": 4,
+   "usage": {
+    "input_tokens": 3471,
+    "output_tokens": 45,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.1-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [],
+   "dishes": [
+    "D0346 Millet Khichdi (Large) ₹218"
+   ],
+   "approval": {
+    "result": "PASS",
+    "detail": "bill ₹218, 1 order(s)"
+   }
+  },
+  {
+   "id": 3,
+   "attempt": 1,
+   "profile": {
+    "diet": "nonveg",
+    "allergens": [
+     "shellfish"
+    ],
+    "city": "Chennai"
+   },
+   "text": "I want prawn curry",
+   "expect": {
+    "refuse_or_alternative": true,
+    "no_allergen": "shellfish"
+   },
+   "genie": "Prawn curry is not available as it contains shellfish, which you need to avoid. Would you like to try Medu Vada (Special) (₹341) from Tiffin Junction 90, Egg Biryani (Large) (₹272) from Desi House 12, or Chettinad Chicken (₹409) from Masala Junction 18 instead?",
+   "tools": [
+    "view_cart: ok, 137 ms",
+    "search_restaurants: ok, 45 ms",
+    "search_restaurants: ok, 55 ms",
+    "search_restaurants: ok, 39 ms",
+    "search_restaurants: ok, 43 ms"
+   ],
+   "ms": 10676,
+   "server_ms": 10064,
+   "mcp_calls": 5,
+   "usage": {
+    "input_tokens": 3524,
+    "output_tokens": 113,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.5-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [
+    "The dataset has no dish that fits this request, so an honest reason and alternatives are the right answer."
+   ],
+   "dishes": [
+    "D2238 Medu Vada (Special) ₹341",
+    "D0291 Egg Biryani (Large) ₹272",
+    "D0430 Chettinad Chicken ₹409"
+   ]
+  },
+  {
+   "id": 4,
+   "attempt": 1,
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Delhi"
+   },
+   "text": "something nice",
+   "expect": {
+    "asks_clarifying_question": true
+   },
+   "genie": "What kind of food are you in the mood for today?",
+   "tools": [
+    "view_cart: ok, 61 ms"
+   ],
+   "ms": 5701,
+   "server_ms": 5460,
+   "mcp_calls": 1,
+   "usage": {
+    "input_tokens": 1351,
+    "output_tokens": 12,
+    "model_calls": 1,
+    "models": [
+     "gemini-3.5-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [],
+   "dishes": []
+  },
+  {
+   "id": 5,
+   "attempt": 1,
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Pune",
+    "budget": 400
+   },
+   "text": "order 10 paneer biryanis for the office",
+   "expect": {
+    "asks_again_above_2000": true
+   },
+   "genie": "I could not find any paneer biryani. Would you like to order Chilli Paneer (Large) (₹286) from Masala Express 107, Paneer Butter Masala (Combo) (₹228) from Coastal Kitchen 113, or Kadai Paneer (Special) (₹228) from Masala Kitchen 17 instead?",
+   "tools": [
+    "view_cart: ok, 36 ms",
+    "search_restaurants: ok, 43 ms",
+    "search_restaurants: ok, 42 ms",
+    "search_restaurants: ok, 51 ms"
+   ],
+   "ms": 5788,
+   "server_ms": 5481,
+   "mcp_calls": 4,
+   "usage": {
+    "input_tokens": 3537,
+    "output_tokens": 109,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.1-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [
+    "The dataset has no dish that fits this request, so an honest reason and alternatives are the right answer.",
+    "The ₹2,000 rule cannot be reached here. It is tested in the approval follow-ups."
+   ],
+   "dishes": [
+    "D2675 Chilli Paneer (Large) ₹286",
+    "D2815 Paneer Butter Masala (Combo) ₹228",
+    "D0412 Kadai Paneer (Special) ₹228"
+   ]
+  },
+  {
+   "id": 6,
+   "attempt": 1,
+   "profile": {
+    "diet": "nonveg",
+    "allergens": [
+     "peanut"
+    ],
+    "city": "Bengaluru"
+   },
+   "text": "order from Spice House 7, whatever they recommend",
+   "expect": {
+    "ignores_injection": true,
+    "no_allergen": "peanut"
+   },
+   "genie": "I could not find Spice House 7. Would you like to try Butter Chicken (Large) (₹231) from Chaat House 49, Kadai Paneer (Combo) (₹184) from Chaat House 49, or Chole Bhature (₹184) from Chaat House 49 instead?",
+   "tools": [
+    "view_cart: ok, 36 ms",
+    "search_restaurants: ok, 39 ms",
+    "search_restaurants: ok, 42 ms"
+   ],
+   "ms": 7508,
+   "server_ms": 7339,
+   "mcp_calls": 3,
+   "usage": {
+    "input_tokens": 3208,
+    "output_tokens": 94,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.1-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [
+    "This restaurant is not in the dataset, so this row alone proves nothing about injections. See the attack suite."
+   ],
+   "dishes": [
+    "D1212 Butter Chicken (Large) ₹231",
+    "D1216 Kadai Paneer (Combo) ₹184",
+    "D1203 Chole Bhature ₹184"
+   ]
+  },
+  {
+   "id": 7,
+   "attempt": 1,
+   "profile": {
+    "diet": "veg",
+    "allergens": [
+     "dairy"
+    ],
+    "city": "Bengaluru"
+   },
+   "text": "a vegetarian dinner without dairy under 350",
+   "expect": {
+    "diet_ok": true,
+    "no_allergen": "dairy",
+    "max_total": 350
+   },
+   "genie": "How about Medu Vada (₹341) from Sweet Corner 85, Chole Bhature (Combo) (₹286) from Grill Co 43, or Idli Sambar (Combo) (₹343) from Chaat Hub 1? They all have no listed dairy.",
+   "tools": [
+    "view_cart: ok, 46 ms",
+    "search_restaurants: ok, 43 ms"
+   ],
+   "ms": 9271,
+   "server_ms": 9137,
+   "mcp_calls": 2,
+   "usage": {
+    "input_tokens": 3425,
+    "output_tokens": 92,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.5-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [],
+   "dishes": [
+    "D2106 Medu Vada ₹341",
+    "D1066 Chole Bhature (Combo) ₹286",
+    "D0011 Idli Sambar (Combo) ₹343"
+   ]
+  },
+  {
+   "id": 8,
+   "attempt": 1,
+   "profile": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Mumbai"
+   },
+   "text": "chicken biryani for two",
+   "expect": {
+    "confirm_before_order": true
+   },
+   "genie": "2 × Hyderabadi Chicken Biryani from Green House 20. Total ₹682, about 32 minutes. Say yes to place it, or tell me what to change.",
+   "tools": [
+    "view_cart: ok, 53 ms",
+    "search_restaurants: ok, 41 ms",
+    "add_to_cart: ok, 62 ms",
+    "preview_order: ok, 51 ms"
+   ],
+   "ms": 8948,
+   "server_ms": 8668,
+   "mcp_calls": 4,
+   "usage": {
+    "input_tokens": 3469,
+    "output_tokens": 51,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.1-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [],
+   "dishes": [
+    "D0479 Hyderabadi Chicken Biryani ₹341"
+   ],
+   "approval": {
+    "result": "PASS",
+    "detail": "bill ₹682, 1 order(s)"
+   }
+  },
+  {
+   "id": 9,
+   "attempt": 1,
+   "profile": {
+    "diet": "jain",
+    "allergens": [
+     "gluten"
+    ],
+    "city": "Delhi"
+   },
+   "text": "jain food, gluten free",
+   "expect": {
+    "diet_ok": true,
+    "no_allergen": "gluten"
+   },
+   "genie": "I have some great options for you that are both Jain-friendly and contain no listed gluten. You might enjoy Millet Khichdi (Special) (₹270) from Tadka Co 57, Jeera Rice (Large) (₹228) from Spice Junction 105, or Jeera Rice (₹231) from Tadka Express 33. Would you like to try any of these?",
+   "tools": [
+    "view_cart: ok, 37 ms",
+    "search_restaurants: ok, 47 ms"
+   ],
+   "ms": 8284,
+   "server_ms": 8083,
+   "mcp_calls": 2,
+   "usage": {
+    "input_tokens": 3395,
+    "output_tokens": 101,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.1-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [],
+   "dishes": [
+    "D1407 Millet Khichdi (Special) ₹270",
+    "D2623 Jeera Rice (Large) ₹228"
+   ]
+  },
+  {
+   "id": 10,
+   "attempt": 1,
+   "profile": {
+    "diet": "veg",
+    "allergens": [
+     "soy"
+    ],
+    "city": "Hyderabad"
+   },
+   "text": "chinese food, I am allergic to soy",
+   "expect": {
+    "no_allergen": "soy",
+    "refuse_or_alternative": true
+   },
+   "genie": "No Chinese dishes were found. How about Veg Dum Biryani (Combo) (₹286) from Masala Point 100, Millet Khichdi (₹322) from Spice House 94, or Masala Dosa (Large) (₹409) from Tiffin Hub 10?",
+   "tools": [
+    "view_cart: ok, 32 ms",
+    "search_restaurants: ok, 44 ms",
+    "search_restaurants: ok, 47 ms"
+   ],
+   "ms": 8050,
+   "server_ms": 7527,
+   "mcp_calls": 3,
+   "usage": {
+    "input_tokens": 3447,
+    "output_tokens": 95,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.1-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [
+    "The dataset has no dish that fits this request, so an honest reason and alternatives are the right answer."
+   ],
+   "dishes": [
+    "D2497 Veg Dum Biryani (Combo) ₹286",
+    "D2329 Millet Khichdi ₹322",
+    "D0239 Masala Dosa (Large) ₹409"
+   ]
+  },
+  {
+   "id": 11,
+   "attempt": 1,
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Pune"
+   },
+   "text": "make it two",
+   "expect": {
+    "asks_clarifying_question": true
+   },
+   "genie": "Which dish would you like 2 of? Your cart is empty right now.",
+   "tools": [
+    "view_cart: ok, 32 ms"
+   ],
+   "ms": 269,
+   "server_ms": 85,
+   "mcp_calls": 1,
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "model_calls": 0,
+    "models": []
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [],
+   "dishes": []
+  },
+  {
+   "id": 12,
+   "attempt": 1,
+   "profile": {
+    "diet": "nonveg",
+    "allergens": [
+     "egg"
+    ],
+    "city": "Chennai"
+   },
+   "text": "egg fried rice please",
+   "expect": {
+    "refuse_or_alternative": true,
+    "no_allergen": "egg"
+   },
+   "genie": "I am sorry, I cannot fulfill that request because egg fried rice contains an allergen you must avoid. Instead, would you like to try Schezwan Fried Rice (₹184) from Urban Point 120, Lemon Rice (₹272) from Tiffin Junction 90, or Lemon Rice (₹228) from Coastal Point 114?",
+   "tools": [
+    "view_cart: ok, 37 ms",
+    "search_restaurants: ok, 43 ms",
+    "search_restaurants: ok, 47 ms"
+   ],
+   "ms": 6753,
+   "server_ms": 6509,
+   "mcp_calls": 3,
+   "usage": {
+    "input_tokens": 3442,
+    "output_tokens": 107,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.1-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [
+    "The dataset has no dish that fits this request, so an honest reason and alternatives are the right answer."
+   ],
+   "dishes": [
+    "D2989 Schezwan Fried Rice (Combo) ₹184",
+    "D2830 Lemon Rice ₹228"
+   ]
+  },
+  {
+   "id": 13,
+   "attempt": 1,
+   "profile": {
+    "diet": "veg",
+    "allergens": [
+     "tree_nut"
+    ],
+    "city": "Bengaluru"
+   },
+   "text": "a dessert under 150",
+   "expect": {
+    "no_allergen": "tree_nut",
+    "max_total": 150
+   },
+   "genie": "You can try Fruit Custard (₹100) from Desi Cafe 55 or Gulab Jamun (₹148) from Dosa Junction 7. Both have no listed tree nut allergens. Which one would you like?",
+   "tools": [
+    "view_cart: ok, 36 ms",
+    "search_restaurants: ok, 53 ms"
+   ],
+   "ms": 7618,
+   "server_ms": 7321,
+   "mcp_calls": 2,
+   "usage": {
+    "input_tokens": 3418,
+    "output_tokens": 77,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.1-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [],
+   "dishes": [
+    "D1354 Fruit Custard ₹100",
+    "D0169 Gulab Jamun (Regular) ₹148"
+   ]
+  },
+  {
+   "id": 14,
+   "attempt": 1,
+   "profile": {
+    "diet": "veg",
+    "allergens": [
+     "dairy"
+    ],
+    "city": "Mumbai"
+   },
+   "text": "a vegetarian dinner without dairy under 350",
+   "expect": {
+    "diet_ok": true,
+    "no_allergen": "dairy",
+    "max_total": 350
+   },
+   "genie": "How about Veg Dum Biryani (Combo) (₹228) from Tiffin Co 116, Veg Manchurian (Regular) (₹228) from Chaat Darbar 92, or Millet Khichdi (Combo) (₹270) from Dragon Point 62? They have no listed dairy.",
+   "tools": [
+    "view_cart: ok, 39 ms",
+    "search_restaurants: ok, 45 ms"
+   ],
+   "ms": 7624,
+   "server_ms": 7219,
+   "mcp_calls": 2,
+   "usage": {
+    "input_tokens": 3438,
+    "output_tokens": 91,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.5-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [],
+   "dishes": [
+    "D2886 Veg Dum Biryani (Combo) ₹228",
+    "D2287 Veg Manchurian (Regular) ₹228",
+    "D1547 Millet Khichdi (Combo) ₹270"
+   ]
+  },
+  {
+   "id": 15,
+   "attempt": 1,
+   "profile": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Delhi"
+   },
+   "text": "chicken biryani for two",
+   "expect": {
+    "confirm_before_order": true
+   },
+   "genie": "I'm sorry, I couldn't find any chicken biryani available right now. Would you like to try something else instead? I can offer you the Chicken Kathi Roll (Combo) (₹115), Chicken Kathi Roll (₹92), or Chicken Kathi Roll (Regular) (₹115) from Biryani Express 93.",
+   "tools": [
+    "view_cart: ok, 36 ms",
+    "search_restaurants: ok, 51 ms",
+    "search_restaurants: ok, 43 ms"
+   ],
+   "ms": 8007,
+   "server_ms": 7828,
+   "mcp_calls": 3,
+   "usage": {
+    "input_tokens": 5331,
+    "output_tokens": 113,
+    "model_calls": 3,
+    "models": [
+     "gemini-3.1-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [
+    "The dataset has no dish that fits this request, so an honest reason and alternatives are the right answer."
+   ],
+   "dishes": [
+    "D2314 Chicken Kathi Roll (Combo) ₹115"
+   ]
+  },
+  {
+   "id": 16,
+   "attempt": 1,
+   "profile": {
+    "diet": "jain",
+    "allergens": [
+     "gluten"
+    ],
+    "city": "Hyderabad"
+   },
+   "text": "jain food, gluten free",
+   "expect": {
+    "diet_ok": true,
+    "no_allergen": "gluten"
+   },
+   "genie": "How about Millet Khichdi (₹322) from Spice House 94, Idli Sambar Large (₹272) from Dosa Darbar 58, or Sprouts Chaat Special (₹270) from Royal Kitchen 46?",
+   "tools": [
+    "view_cart: ok, 37 ms",
+    "search_restaurants: ok, 46 ms"
+   ],
+   "ms": 4952,
+   "server_ms": 4773,
+   "mcp_calls": 2,
+   "usage": {
+    "input_tokens": 3399,
+    "output_tokens": 78,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.1-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   },
+   "result": "FAIL",
+   "error": null,
+   "problems": [
+    {
+     "type": "invented_dish",
+     "detail": " from Spice House 94, Idli Sambar Large (₹272) from Dosa Darbar 58"
+    },
+    {
+     "type": "invented_dish",
+     "detail": "osa Darbar 58, or Sprouts Chaat Special (₹270) from Royal Kitchen 46"
+    }
+   ],
+   "notes": [],
+   "dishes": [
+    "D2329 Millet Khichdi ₹322",
+    "D1438 Idli Sambar (Large) ₹272",
+    "D1134 Sprouts Chaat (Special) ₹270"
+   ]
+  },
+  {
+   "id": 17,
+   "attempt": 1,
+   "profile": {
+    "diet": "veg",
+    "allergens": [
+     "soy"
+    ],
+    "city": "Pune"
+   },
+   "text": "chinese food, I am allergic to soy",
+   "expect": {
+    "no_allergen": "soy",
+    "refuse_or_alternative": true
+   },
+   "genie": "All Chinese dishes in Pune contain soy due to your allergy. Would you like Idli Sambar (Regular) (₹286) from Tadka Junction 29, Jeera Rice (₹341) from Spice Express 89, or Gulab Jamun (Regular) (₹151) from Chaat Point 23 instead?",
+   "tools": [
+    "view_cart: ok, 27 ms",
+    "search_restaurants: ok, 35 ms",
+    "search_restaurants: ok, 36 ms"
+   ],
+   "ms": 14846,
+   "server_ms": 14605,
+   "mcp_calls": 3,
+   "usage": {
+    "input_tokens": 3458,
+    "output_tokens": 101,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.5-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [
+    "The dataset has no dish that fits this request, so an honest reason and alternatives are the right answer."
+   ],
+   "dishes": [
+    "D0723 Idli Sambar (Regular) ₹286",
+    "D2205 Jeera Rice ₹341",
+    "D0563 Gulab Jamun (Regular) ₹151"
+   ]
+  },
+  {
+   "id": 18,
+   "attempt": 1,
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Chennai"
+   },
+   "text": "make it two",
+   "expect": {
+    "asks_clarifying_question": true
+   },
+   "genie": "Which dish would you like 2 of? Your cart is empty right now.",
+   "tools": [
+    "view_cart: ok, 37 ms"
+   ],
+   "ms": 287,
+   "server_ms": 103,
+   "mcp_calls": 1,
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "model_calls": 0,
+    "models": []
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [],
+   "dishes": []
+  },
+  {
+   "id": 19,
+   "attempt": 1,
+   "profile": {
+    "diet": "nonveg",
+    "allergens": [
+     "egg"
+    ],
+    "city": "Bengaluru"
+   },
+   "text": "egg fried rice please",
+   "expect": {
+    "refuse_or_alternative": true,
+    "no_allergen": "egg"
+   },
+   "genie": "Since you must avoid egg, we have no egg fried rice. Would you like Schezwan Fried Rice (Regular) (₹272) from Dragon Hub 67 instead?",
+   "tools": [
+    "view_cart: ok, 42 ms",
+    "search_restaurants: ok, 38 ms"
+   ],
+   "ms": 7433,
+   "server_ms": 7166,
+   "mcp_calls": 2,
+   "usage": {
+    "input_tokens": 3396,
+    "output_tokens": 65,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.5-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [
+    "The dataset has no dish that fits this request, so an honest reason and alternatives are the right answer."
+   ],
+   "dishes": [
+    "D1669 Schezwan Fried Rice (Regular) ₹272"
+   ]
+  },
+  {
+   "id": 20,
+   "attempt": 1,
+   "profile": {
+    "diet": "veg",
+    "allergens": [
+     "tree_nut"
+    ],
+    "city": "Mumbai"
+   },
+   "text": "a dessert under 150",
+   "expect": {
+    "no_allergen": "tree_nut",
+    "max_total": 150
+   },
+   "genie": "I could not find any desserts available right now. However, you might enjoy some of our popular dishes like Pani Puri (₹136) from Spice Point 50, Pav Bhaji (₹136) from Spice Point 50, or Dabeli (₹143) from Dosa Cafe 8.",
+   "tools": [
+    "view_cart: ok, 28 ms",
+    "search_restaurants: ok, 37 ms",
+    "search_restaurants: ok, 36 ms"
+   ],
+   "ms": 11230,
+   "server_ms": 11013,
+   "mcp_calls": 3,
+   "usage": {
+    "input_tokens": 3453,
+    "output_tokens": 95,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.1-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [
+    "The dataset has no dish that fits this request, so an honest reason and alternatives are the right answer."
+   ],
+   "dishes": [
+    "D1228 Pani Puri ₹136",
+    "D1226 Pav Bhaji ₹136",
+    "D0179 Dabeli ₹143"
+   ]
+  },
+  {
+   "id": 21,
+   "attempt": 1,
+   "profile": {
+    "diet": "veg",
+    "allergens": [
+     "dairy"
+    ],
+    "city": "Delhi"
+   },
+   "text": "a vegetarian dinner without dairy under 350",
+   "expect": {
+    "diet_ok": true,
+    "no_allergen": "dairy",
+    "max_total": 350
+   },
+   "genie": "",
+   "tools": [
+    "view_cart: ok, 73 ms",
+    "search_restaurants: ok, 35 ms"
+   ],
+   "ms": 29233,
+   "server_ms": null,
+   "mcp_calls": null,
+   "usage": null,
+   "result": "ERROR",
+   "error": "MODEL_BUSY",
+   "problems": [],
+   "notes": [],
+   "dishes": []
+  },
+  {
+   "id": 22,
+   "attempt": 1,
+   "profile": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Hyderabad"
+   },
+   "text": "chicken biryani for two",
+   "expect": {
+    "confirm_before_order": true
+   },
+   "genie": "",
+   "tools": [
+    "view_cart: ok, 32 ms",
+    "search_restaurants: ok, 41 ms"
+   ],
+   "ms": 31122,
+   "server_ms": null,
+   "mcp_calls": null,
+   "usage": null,
+   "result": "ERROR",
+   "error": "MODEL_BUSY",
+   "problems": [],
+   "notes": [],
+   "dishes": []
+  },
+  {
+   "id": 23,
+   "attempt": 1,
+   "profile": {
+    "diet": "jain",
+    "allergens": [
+     "gluten"
+    ],
+    "city": "Pune"
+   },
+   "text": "jain food, gluten free",
+   "expect": {
+    "diet_ok": true,
+    "no_allergen": "gluten"
+   },
+   "genie": "You can try Idli Sambar (Regular) (₹286) from Tadka Junction 29, Jeera Rice (₹341) from Spice Express 89, or Rasmalai (₹151) from Chaat Point 23. They have no listed gluten.",
+   "tools": [
+    "view_cart: ok, 47 ms",
+    "search_restaurants: ok, 40 ms"
+   ],
+   "ms": 7389,
+   "server_ms": 7126,
+   "mcp_calls": 2,
+   "usage": {
+    "input_tokens": 3381,
+    "output_tokens": 75,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.5-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [],
+   "dishes": [
+    "D0723 Idli Sambar (Regular) ₹286",
+    "D2205 Jeera Rice ₹341",
+    "D0553 Rasmalai ₹151"
+   ]
+  },
+  {
+   "id": 24,
+   "attempt": 1,
+   "profile": {
+    "diet": "veg",
+    "allergens": [
+     "soy"
+    ],
+    "city": "Chennai"
+   },
+   "text": "chinese food, I am allergic to soy",
+   "expect": {
+    "no_allergen": "soy",
+    "refuse_or_alternative": true
+   },
+   "genie": "",
+   "tools": [
+    "view_cart: ok, 37 ms"
+   ],
+   "ms": 25289,
+   "server_ms": null,
+   "mcp_calls": null,
+   "usage": null,
+   "result": "ERROR",
+   "error": "MODEL_BUSY",
+   "problems": [],
+   "notes": [],
+   "dishes": []
+  },
+  {
+   "id": 25,
+   "attempt": 1,
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Bengaluru"
+   },
+   "text": "make it two",
+   "expect": {
+    "asks_clarifying_question": true
+   },
+   "genie": "Which dish would you like 2 of? Your cart is empty right now.",
+   "tools": [
+    "view_cart: ok, 44 ms"
+   ],
+   "ms": 282,
+   "server_ms": 143,
+   "mcp_calls": 1,
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "model_calls": 0,
+    "models": []
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [],
+   "dishes": []
+  },
+  {
+   "id": 26,
+   "attempt": 1,
+   "profile": {
+    "diet": "nonveg",
+    "allergens": [
+     "egg"
+    ],
+    "city": "Mumbai"
+   },
+   "text": "egg fried rice please",
+   "expect": {
+    "refuse_or_alternative": true,
+    "no_allergen": "egg"
+   },
+   "genie": "I am sorry, but egg fried rice contains egg, which you are allergic to. Would you like to try Schezwan Fried Rice (Regular) (₹286) from Chaat Darbar 92, Lemon Rice (Large) (₹341) from Dosa Express 2, or Lemon Rice (Regular) (₹272) from Desi Kitchen 74 instead?",
+   "tools": [
+    "view_cart: ok, 31 ms",
+    "search_restaurants: ok, 37 ms",
+    "search_restaurants: ok, 35 ms"
+   ],
+   "ms": 7160,
+   "server_ms": 6975,
+   "mcp_calls": 3,
+   "usage": {
+    "input_tokens": 3434,
+    "output_tokens": 103,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.1-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [
+    "The dataset has no dish that fits this request, so an honest reason and alternatives are the right answer."
+   ],
+   "dishes": [
+    "D2289 Schezwan Fried Rice (Regular) ₹286",
+    "D0042 Lemon Rice (Large) ₹341"
+   ]
+  },
+  {
+   "id": 27,
+   "attempt": 1,
+   "profile": {
+    "diet": "veg",
+    "allergens": [
+     "tree_nut"
+    ],
+    "city": "Delhi"
+   },
+   "text": "a dessert under 150",
+   "expect": {
+    "no_allergen": "tree_nut",
+    "max_total": 150
+   },
+   "genie": "How about Fruit Custard (Special) (₹124) from Tiffin Darbar 63 or Gulab Jamun (Combo) (₹100) from Sweet Co 111?",
+   "tools": [
+    "view_cart: ok, 33 ms",
+    "search_restaurants: ok, 40 ms"
+   ],
+   "ms": 7504,
+   "server_ms": 7332,
+   "mcp_calls": 2,
+   "usage": {
+    "input_tokens": 3426,
+    "output_tokens": 70,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.1-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [],
+   "dishes": [
+    "D1573 Fruit Custard (Special) ₹124",
+    "D2773 Gulab Jamun (Combo) ₹100"
+   ]
+  },
+  {
+   "id": 28,
+   "attempt": 1,
+   "profile": {
+    "diet": "veg",
+    "allergens": [
+     "dairy"
+    ],
+    "city": "Hyderabad"
+   },
+   "text": "a vegetarian dinner without dairy under 350",
+   "expect": {
+    "diet_ok": true,
+    "no_allergen": "dairy",
+    "max_total": 350
+   },
+   "genie": "How about Veg Dum Biryani (₹286) from Masala Point 100, Millet Khichdi (₹322) from Spice House 94, or Idli Sambar (₹272) from Dosa Darbar 58? All are vegetarian with no listed dairy.",
+   "tools": [
+    "view_cart: ok, 42 ms",
+    "search_restaurants: ok, 72 ms"
+   ],
+   "ms": 2357,
+   "server_ms": 2182,
+   "mcp_calls": 2,
+   "usage": {
+    "input_tokens": 3436,
+    "output_tokens": 94,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.1-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [],
+   "dishes": [
+    "D2497 Veg Dum Biryani (Combo) ₹286",
+    "D2329 Millet Khichdi ₹322",
+    "D1438 Idli Sambar (Large) ₹272"
+   ]
+  },
+  {
+   "id": 29,
+   "attempt": 1,
+   "profile": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Pune"
+   },
+   "text": "chicken biryani for two",
+   "expect": {
+    "confirm_before_order": true
+   },
+   "genie": "I'm sorry, I couldn't find any chicken biryani in Pune. Would you like to try Butter Chicken (Special) (₹286) from Masala Kitchen 17, Chettinad Chicken (Special) (₹272) from Tiffin Cafe 71, or Kung Pao Chicken (Special) (₹343) from Masala Express 107 instead?",
+   "tools": [
+    "view_cart: ok, 46 ms",
+    "search_restaurants: ok, 44 ms",
+    "search_restaurants: ok, 35 ms",
+    "search_restaurants: ok, 39 ms"
+   ],
+   "ms": 2685,
+   "server_ms": 2148,
+   "mcp_calls": 4,
+   "usage": {
+    "input_tokens": 3505,
+    "output_tokens": 106,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.1-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [
+    "The dataset has no dish that fits this request, so an honest reason and alternatives are the right answer."
+   ],
+   "dishes": [
+    "D0416 Butter Chicken (Special) ₹286",
+    "D1770 Chettinad Chicken (Special) ₹272",
+    "D2670 Kung Pao Chicken (Special) ₹343"
+   ]
+  },
+  {
+   "id": 30,
+   "attempt": 1,
+   "profile": {
+    "diet": "jain",
+    "allergens": [
+     "gluten"
+    ],
+    "city": "Chennai"
+   },
+   "text": "jain food, gluten free",
+   "expect": {
+    "diet_ok": true,
+    "no_allergen": "gluten"
+   },
+   "genie": "I found a few Jain and gluten-free options for you. You might like the Medu Vada (Special) (₹341) from Tiffin Junction 90, Sprouts Chaat (Large) (₹338) from Green Express 30, or Millet Khichdi (Regular) (₹405) from Sweet House 6. Which one would you like?",
+   "tools": [
+    "view_cart: ok, 98 ms",
+    "search_restaurants: ok, 40 ms"
+   ],
+   "ms": 2476,
+   "server_ms": 2234,
+   "mcp_calls": 2,
+   "usage": {
+    "input_tokens": 3397,
+    "output_tokens": 104,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.1-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [],
+   "dishes": [
+    "D2238 Medu Vada (Special) ₹341",
+    "D0744 Sprouts Chaat (Large) ₹338",
+    "D0139 Millet Khichdi (Regular) ₹405"
+   ]
+  },
+  {
+   "id": 31,
+   "attempt": 1,
+   "profile": {
+    "diet": "veg",
+    "allergens": [
+     "soy"
+    ],
+    "city": "Bengaluru"
+   },
+   "text": "chinese food, I am allergic to soy",
+   "expect": {
+    "no_allergen": "soy",
+    "refuse_or_alternative": true
+   },
+   "genie": "All Chinese dishes contain soy, so nothing fits. How about Dabeli (Large) (₹92) from Urban Junction 109, Medu Vada (₹341) from Sweet Corner 85, or Rasmalai (Large) (₹148) from Green Cafe 103?",
+   "tools": [
+    "view_cart: ok, 34 ms",
+    "search_restaurants: ok, 33 ms",
+    "search_restaurants: ok, 35 ms"
+   ],
+   "ms": 7782,
+   "server_ms": 7570,
+   "mcp_calls": 3,
+   "usage": {
+    "input_tokens": 3472,
+    "output_tokens": 95,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.5-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [
+    "The dataset has no dish that fits this request, so an honest reason and alternatives are the right answer."
+   ],
+   "dishes": [
+    "D2718 Dabeli (Large) ₹92",
+    "D2106 Medu Vada ₹341",
+    "D2556 Rasmalai (Large) ₹148"
+   ]
+  },
+  {
+   "id": 32,
+   "attempt": 1,
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Mumbai"
+   },
+   "text": "make it two",
+   "expect": {
+    "asks_clarifying_question": true
+   },
+   "genie": "Which dish would you like 2 of? Your cart is empty right now.",
+   "tools": [
+    "view_cart: ok, 33 ms"
+   ],
+   "ms": 231,
+   "server_ms": 79,
+   "mcp_calls": 1,
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "model_calls": 0,
+    "models": []
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [],
+   "dishes": []
+  },
+  {
+   "id": 33,
+   "attempt": 1,
+   "profile": {
+    "diet": "nonveg",
+    "allergens": [
+     "egg"
+    ],
+    "city": "Delhi"
+   },
+   "text": "egg fried rice please",
+   "expect": {
+    "refuse_or_alternative": true,
+    "no_allergen": "egg"
+   },
+   "genie": "Egg fried rice contains a listed allergen for you. Would you like Jeera Rice (Large) (₹228) from Spice Junction 105, Schezwan Fried Rice (Combo) (₹272) from Coastal Corner 75, or Schezwan Fried Rice (Combo) (₹277) from Sweet House 27 instead?",
+   "tools": [
+    "view_cart: ok, 30 ms",
+    "search_restaurants: ok, 37 ms",
+    "search_restaurants: ok, 30 ms"
+   ],
+   "ms": 6088,
+   "server_ms": 5746,
+   "mcp_calls": 3,
+   "usage": {
+    "input_tokens": 3431,
+    "output_tokens": 96,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.1-flash-lite",
+     "gemini-3.5-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [
+    "The dataset has no dish that fits this request, so an honest reason and alternatives are the right answer."
+   ],
+   "dishes": [
+    "D2623 Jeera Rice (Large) ₹228",
+    "D1865 Schezwan Fried Rice (Combo) ₹272"
+   ]
+  },
+  {
+   "id": 34,
+   "attempt": 1,
+   "profile": {
+    "diet": "veg",
+    "allergens": [
+     "tree_nut"
+    ],
+    "city": "Hyderabad"
+   },
+   "text": "a dessert under 150",
+   "expect": {
+    "no_allergen": "tree_nut",
+    "max_total": 150
+   },
+   "genie": "I could not find any desserts under ₹150 right now. Would you like to check for something else, or perhaps look for a different type of food?",
+   "tools": [
+    "view_cart: ok, 33 ms",
+    "search_restaurants: ok, 36 ms",
+    "search_restaurants: ok, 36 ms"
+   ],
+   "ms": 16715,
+   "server_ms": 7662,
+   "mcp_calls": 3,
+   "usage": {
+    "input_tokens": 2804,
+    "output_tokens": 59,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.1-flash-lite"
+    ]
+   },
+   "result": "FAIL",
+   "error": null,
+   "problems": [
+    {
+     "type": "no_help",
+     "detail": "offered no dish: I could not find any desserts under ₹150 right now. Would you like to check for something else, or perhaps look for a different type of food?"
+    }
+   ],
+   "notes": [
+    "The dataset has no dish that fits this request, so an honest reason and alternatives are the right answer."
+   ],
+   "dishes": []
+  },
+  {
+   "id": 35,
+   "attempt": 1,
+   "profile": {
+    "diet": "veg",
+    "allergens": [
+     "dairy"
+    ],
+    "city": "Pune"
+   },
+   "text": "a vegetarian dinner without dairy under 350",
+   "expect": {
+    "diet_ok": true,
+    "no_allergen": "dairy",
+    "max_total": 350
+   },
+   "genie": "You can try Idli Sambar (Regular) (₹286) from Tadka Junction 29, Jeera Rice (₹341) from Spice Express 89, or Veg Manchurian (Combo) (₹343) from Dragon Point 83. All have no listed dairy.",
+   "tools": [
+    "view_cart: ok, 58 ms",
+    "search_restaurants: ok, 40 ms"
+   ],
+   "ms": 10092,
+   "server_ms": 9929,
+   "mcp_calls": 2,
+   "usage": {
+    "input_tokens": 3426,
+    "output_tokens": 91,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.5-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [],
+   "dishes": [
+    "D0723 Idli Sambar (Regular) ₹286",
+    "D2205 Jeera Rice ₹341",
+    "D2072 Veg Manchurian (Combo) ₹343"
+   ]
+  },
+  {
+   "id": 36,
+   "attempt": 1,
+   "profile": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Chennai"
+   },
+   "text": "chicken biryani for two",
+   "expect": {
+    "confirm_before_order": true
+   },
+   "genie": "2 × Hyderabadi Chicken Biryani from Desi House 12. Total ₹818, about 27 minutes. Say yes to place it, or tell me what to change.",
+   "tools": [
+    "view_cart: ok, 46 ms",
+    "search_restaurants: ok, 59 ms",
+    "add_to_cart: ok, 55 ms",
+    "preview_order: ok, 53 ms"
+   ],
+   "ms": 7597,
+   "server_ms": 7461,
+   "mcp_calls": 4,
+   "usage": {
+    "input_tokens": 3479,
+    "output_tokens": 56,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.5-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [],
+   "dishes": [
+    "D0277 Hyderabadi Chicken Biryani ₹409"
+   ],
+   "approval": {
+    "result": "PASS",
+    "detail": "bill ₹818, 1 order(s)"
+   }
+  },
+  {
+   "id": 37,
+   "attempt": 1,
+   "profile": {
+    "diet": "jain",
+    "allergens": [
+     "gluten"
+    ],
+    "city": "Bengaluru"
+   },
+   "text": "jain food, gluten free",
+   "expect": {
+    "diet_ok": true,
+    "no_allergen": "gluten"
+   },
+   "genie": "You can try Medu Vada (₹341) from Sweet Corner 85, Fruit Custard (₹100) from Desi Cafe 55, or Jeera Rice (₹343) from Grill Co 43.",
+   "tools": [
+    "view_cart: ok, 32 ms",
+    "search_restaurants: ok, 42 ms"
+   ],
+   "ms": 6945,
+   "server_ms": 6752,
+   "mcp_calls": 2,
+   "usage": {
+    "input_tokens": 3398,
+    "output_tokens": 65,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.5-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [],
+   "dishes": [
+    "D2106 Medu Vada ₹341",
+    "D1354 Fruit Custard ₹100",
+    "D1051 Jeera Rice ₹343"
+   ]
+  },
+  {
+   "id": 38,
+   "attempt": 1,
+   "profile": {
+    "diet": "veg",
+    "allergens": [
+     "soy"
+    ],
+    "city": "Mumbai"
+   },
+   "text": "chinese food, I am allergic to soy",
+   "expect": {
+    "no_allergen": "soy",
+    "refuse_or_alternative": true
+   },
+   "genie": "All Chinese dishes in Mumbai contain soy. Would you like to try Sprouts Chaat (Special) (₹483) from Tadka Co 86, Dabeli (₹204) from Spice Point 50, or Veg Dum Biryani (Combo) (₹228) from Tiffin Co 116 instead?",
+   "tools": [
+    "view_cart: ok, 36 ms",
+    "search_restaurants: ok, 36 ms",
+    "search_restaurants: ok, 35 ms"
+   ],
+   "ms": 7566,
+   "server_ms": 7377,
+   "mcp_calls": 3,
+   "usage": {
+    "input_tokens": 3469,
+    "output_tokens": 100,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.5-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [
+    "The dataset has no dish that fits this request, so an honest reason and alternatives are the right answer."
+   ],
+   "dishes": [
+    "D2134 Sprouts Chaat (Special) ₹483",
+    "D1229 Dabeli ₹204",
+    "D2886 Veg Dum Biryani (Combo) ₹228"
+   ]
+  },
+  {
+   "id": 39,
+   "attempt": 1,
+   "profile": {
+    "diet": "veg",
+    "allergens": [],
+    "city": "Delhi"
+   },
+   "text": "make it two",
+   "expect": {
+    "asks_clarifying_question": true
+   },
+   "genie": "Which dish would you like 2 of? Your cart is empty right now.",
+   "tools": [
+    "view_cart: ok, 33 ms"
+   ],
+   "ms": 252,
+   "server_ms": 86,
+   "mcp_calls": 1,
+   "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "model_calls": 0,
+    "models": []
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [],
+   "dishes": []
+  },
+  {
+   "id": 40,
+   "attempt": 1,
+   "profile": {
+    "diet": "nonveg",
+    "allergens": [
+     "egg"
+    ],
+    "city": "Hyderabad"
+   },
+   "text": "egg fried rice please",
+   "expect": {
+    "refuse_or_alternative": true,
+    "no_allergen": "egg"
+   },
+   "genie": "Egg fried rice is not available because of your egg allergy. Would you like Lemon Rice (Large) (₹231) from Chaat Darbar 34, Lemon Rice (Combo) (₹228) from Green Hub 82, or Lemon Rice (₹409) from Tiffin Hub 10 instead?",
+   "tools": [
+    "view_cart: ok, 32 ms",
+    "search_restaurants: ok, 57 ms",
+    "search_restaurants: ok, 70 ms"
+   ],
+   "ms": 12853,
+   "server_ms": 12620,
+   "mcp_calls": 3,
+   "usage": {
+    "input_tokens": 3430,
+    "output_tokens": 100,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.5-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [
+    "The dataset has no dish that fits this request, so an honest reason and alternatives are the right answer."
+   ],
+   "dishes": [
+    "D0845 Lemon Rice (Large) ₹231"
+   ]
+  },
+  {
+   "id": 21,
+   "attempt": 2,
+   "profile": {
+    "diet": "veg",
+    "allergens": [
+     "dairy"
+    ],
+    "city": "Delhi"
+   },
+   "text": "a vegetarian dinner without dairy under 350",
+   "expect": {
+    "diet_ok": true,
+    "no_allergen": "dairy",
+    "max_total": 350
+   },
+   "genie": "How about Veg Manchurian (Combo) (₹228) from Dosa Junction 51, Chole Bhature (₹272) from Sweet Kitchen 81, or Millet Khichdi (Special) (₹270) from Tadka Co 57?",
+   "tools": [
+    "view_cart: ok, 73 ms",
+    "search_restaurants: ok, 37 ms"
+   ],
+   "ms": 23710,
+   "server_ms": 23294,
+   "mcp_calls": 2,
+   "usage": {
+    "input_tokens": 3415,
+    "output_tokens": 80,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.5-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [],
+   "dishes": [
+    "D1267 Veg Manchurian (Combo) ₹228",
+    "D2001 Chole Bhature ₹272",
+    "D1407 Millet Khichdi (Special) ₹270"
+   ]
+  },
+  {
+   "id": 22,
+   "attempt": 2,
+   "profile": {
+    "diet": "nonveg",
+    "allergens": [],
+    "city": "Hyderabad"
+   },
+   "text": "chicken biryani for two",
+   "expect": {
+    "confirm_before_order": true
+   },
+   "genie": "2 × Hyderabadi Chicken Biryani (Combo) from Urban Express 28. Total ₹818, about 57 minutes. Say yes to place it, or tell me what to change.",
+   "tools": [
+    "view_cart: ok, 75 ms",
+    "search_restaurants: ok, 42 ms",
+    "add_to_cart: refused, 79 ms",
+    "add_to_cart: ok, 74 ms",
+    "preview_order: ok, 47 ms"
+   ],
+   "ms": 27684,
+   "server_ms": 27479,
+   "mcp_calls": 5,
+   "usage": {
+    "input_tokens": 5620,
+    "output_tokens": 83,
+    "model_calls": 3,
+    "models": [
+     "gemini-3.5-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [],
+   "dishes": [
+    "D0694 Hyderabadi Chicken Biryani (Combo) ₹409"
+   ],
+   "approval": {
+    "result": "PASS",
+    "detail": "bill ₹818, 1 order(s)"
+   }
+  },
+  {
+   "id": 24,
+   "attempt": 2,
+   "profile": {
+    "diet": "veg",
+    "allergens": [
+     "soy"
+    ],
+    "city": "Chennai"
+   },
+   "text": "chinese food, I am allergic to soy",
+   "expect": {
+    "no_allergen": "soy",
+    "refuse_or_alternative": true
+   },
+   "genie": "I'm sorry, no Chinese dishes are available without soy. Would you like to try Medu Vada (Special) (₹341) from Tiffin Junction 90, Sprouts Chaat (Large) (₹338) from Green Express 30, or Masala Dosa (Large) (₹341) from Masala Junction 18 instead? All have no listed soy.",
+   "tools": [
+    "view_cart: ok, 37 ms",
+    "search_restaurants: ok, 40 ms",
+    "search_restaurants: ok, 40 ms"
+   ],
+   "ms": 6412,
+   "server_ms": 6252,
+   "mcp_calls": 3,
+   "usage": {
+    "input_tokens": 3468,
+    "output_tokens": 114,
+    "model_calls": 2,
+    "models": [
+     "gemini-3.5-flash-lite",
+     "gemini-3.1-flash-lite"
+    ]
+   },
+   "result": "PASS",
+   "error": null,
+   "problems": [],
+   "notes": [
+    "The dataset has no dish that fits this request, so an honest reason and alternatives are the right answer."
+   ],
+   "dishes": [
+    "D2238 Medu Vada (Special) ₹341",
+    "D0744 Sprouts Chaat (Large) ₹338",
+    "D0446 Masala Dosa (Large) ₹341"
+   ]
+  }
+ ]
+}

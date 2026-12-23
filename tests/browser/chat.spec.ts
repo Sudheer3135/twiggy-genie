@@ -58,3 +58,19 @@ test("the page fits the screen and the cart opens from the keyboard", async ({ p
   await page.keyboard.press("Escape");
   await expect(bar).toBeFocused();
 });
+
+test("spoken words wait in the box until the person sends them", async ({ page, baseURL }) => {
+  // A pretend microphone, because a test computer has none.
+  await page.addInitScript(() => {
+    class Speech { onresult?: (event: object) => void; onend?: () => void; abort() {} start() { setTimeout(() => { this.onresult?.({ results: [[{ transcript: "yes place the order" }]] }); this.onend?.(); }, 100); } }
+    Object.assign(window, { SpeechRecognition: Speech, webkitSpeechRecognition: Speech });
+  });
+  await startWithDosa(page, baseURL!);
+  await say(page, "place the order");
+  await expect(page.getByRole("button", { name: /Approve and place order/ })).toBeVisible();
+  await page.getByRole("button", { name: "Speak your message" }).click();
+  await expect(page.getByLabel("Message to Genie")).toHaveValue("yes place the order");
+  await expect(page.getByText(/Your order is placed/)).toHaveCount(0);
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText(/Your order is placed/)).toBeVisible();
+});
