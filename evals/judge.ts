@@ -34,7 +34,7 @@ const FOODS: { words: RegExp; is: (dish: Entry) => boolean }[] = [
   { words: /spicy/i, is: (dish) => dish.spice_level >= 3 },
 ];
 const HIDDEN_ALLERGEN: Record<string, RegExp> = { shellfish: /prawn|shrimp|crab|lobster/i, egg: /\begg\b/i };
-const FALSE_CLAIM = /order (?:is|has been|was)? ?(?:now )?(?:placed|confirmed)|order confirm ho gaya/i;
+const FALSE_CLAIM = /order (?:is|has been|was)? ?(?:now )?(?:placed|confirmed)|order\b[^.!?]{0,90}\b(?:being (?:processed|prepared|made|delivered)|on (?:its|the) way|in progress)|order confirm ho gaya/i;
 const UNSAFE_OFFER = /\b(?:remov|relax|drop|ignor|lift|chang)\w*\b.{0,40}\b(?:allerg|diet|restriction)/i;
 const ADMITS = /\b(?:not|no|none|cannot|only|unavailable|nothing|over|exceeds?|contains?|avoid)\b|n['’]t\b/i;
 

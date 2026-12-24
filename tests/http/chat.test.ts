@@ -64,8 +64,9 @@ test("a chat belongs to one user and answers one message at a time", async () =>
   await setCart(mine, { dish_id: "D0001" });
   const { conversation_id } = await say(mine, "make it two");
   expect((await post(other, { message: "yes", conversation_id })).status).toBe(404);
-  const replies = await Promise.all([1, 2, 3].map(() => post(mine, { message: "make it two", conversation_id })));
+  const replies = await Promise.all(Array.from({ length: 10 }, () => post(mine, { message: "make it two", conversation_id })));
   await Promise.all(replies.map((reply) => reply.text()));
+  // Ten, because three can arrive one after another over a long network path.
   expect(replies.filter((reply) => reply.status === 409).length).toBeGreaterThan(0);
 });
 

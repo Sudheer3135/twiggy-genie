@@ -23,6 +23,8 @@ export type TurnInput = {
 
 const MAX_ROUNDS = 6;
 const SUGGESTIONS_SHOWN = 3;
+// These only tell the model what to do next. Every other refusal is about the user's cart, and code explains it.
+const HINTS_FOR_MODEL = ["ASK_FIRST", "NOT_FOUND", "INVALID_INPUT"];
 
 export async function runTurn(input: TurnInput): Promise<Usage> {
   const { user, message, state, commerce, emit } = input;
@@ -149,6 +151,7 @@ async function askModel(turn: Turn, input: TurnInput, usage: Usage, say: (text: 
     usage.output_tokens += reply.outputTokens;
     if (!usage.models.includes(reply.model)) usage.models.push(reply.model);
     if (reply.calls.length === 0) {
+      if (facts.refusal !== undefined) return afterRefusal(turn, facts.refusal, facts.cartChanged, reply.text, say);
       if (!reply.text.trim()) say(wordsFor(turn.state.hinglish).notUnderstood);
       return suggest(turn, reply.text);
     }
@@ -163,8 +166,10 @@ async function askModel(turn: Turn, input: TurnInput, usage: Usage, say: (text: 
       if (call.name === "show_bill") wantsBill = true;
       else if (!done.has(key)) {
         const result = await runTool(turn, call.name, call.arguments);
-        if (!result.ok) problems++;
-        else if (call.name === "change_cart") changes++;
+        if (!result.ok) {
+          problems++;
+          if (call.name === "change_cart" && !HINTS_FOR_MODEL.includes(result.error.code)) facts.refusal = result.error.message;
+        } else if (call.name === "change_cart") changes++;
         else if (call.name === "track_order" || call.name === "cancel_order") facts.orderChecked = true;
         done.set(key, JSON.stringify(result.ok ? result.data : { error: result.error }));
       }
@@ -174,12 +179,19 @@ async function askModel(turn: Turn, input: TurnInput, usage: Usage, say: (text: 
     if (changes > 0) facts.cartChanged = true;
     // A cart change or checkout request ends the turn with a bill written by code, so its numbers are always right.
     if (problems === 0 && (changes > 0 || wantsBill)) {
-      if (reply.text.trim()) say("\n\n");
+      if (reply.text.trim() && facts.refusal === undefined) say("\n\n");
       if (turn.cart.lines.length === 0) return say(wordsFor(turn.state.hinglish).cartEmpty);
-      await showBill(turn, say);
+      await showBill(turn, say, facts.refusal);
       return;
     }
   }
+}
+
+// The server said no, so its reason is the answer. The model's words are not shown: they may hold a total that is not in the cart.
+async function afterRefusal(turn: Turn, reason: string, cartChanged: boolean, answer: string, say: (text: string) => void) {
+  if (cartChanged) await showBill(turn, say, reason); // one of several changes worked
+  else say(wordsFor(turn.state.hinglish).cartKept(reason));
+  suggest(turn, answer); // cards with server facts for the dishes the model wanted to offer
 }
 
 // Cards for the dishes the answer talks about. Many restaurants sell the same dish, so restaurant and price decide.

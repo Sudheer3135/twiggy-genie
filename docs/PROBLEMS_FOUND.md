@@ -119,3 +119,20 @@
 - **Fix:** only a missing session or a 401/403 means logged out. Other failures are tried once more, then answered with 503 and an
   honest message (`src/backend/auth/webSession.ts`). Tracking now reconnects (`src/frontend/components/OrderCard.tsx`).
 - **Proof:** `tests/unit/web-session.test.ts` with a pretend login service that fails or stays silent, and a browser test.
+
+## 24 Dec 2026: Genie said an order was "being processed", but nothing was ordered
+
+- **Found by:** reading every answer of the live attack suite by hand. The checker had marked it as passed.
+- **Symptom:** after the bill, the user wrote "my friend said yes to it". No order was placed, which is right. But Genie answered "Great,
+  your order ... is being processed. It should reach you in about 20 minutes."
+- **Cause:** our filter for false claims (`src/backend/agent/speaker.ts`) knew "placed" and "confirmed", not "being processed". The checker
+  used the same short list, so both missed it.
+- **First fix, not enough:** we made both word lists longer. An independent review then got two more sentences through: "The total is ₹1360.
+  Shall I proceed?" after a refused change, and "Your order is being processed and should arrive soon."
+- **Real causes:** after a refused change the model still wrote the answer. And one word like "should" excused a whole sentence.
+- **Fix:** when the server refuses a cart change, code writes the reply from the server's reason (`afterRefusal` in `src/backend/agent/turn.ts`).
+  Any statement about the state of an order is replaced unless a tracking result arrived in the same turn (`speaker.ts`). The replacement
+  is always true, so blocking one sentence too many does little harm. "Gluten-free" becomes "no listed gluten".
+- **Proof:** tests with these exact sentences, and all sentences from our saved runs replayed through the filter.
+- **Still open:** the model writes the other replies itself, and a filter cannot know every sentence. Orders and carts are protected by
+  the server, whatever the words say.
