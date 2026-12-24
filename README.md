@@ -110,6 +110,7 @@ There are 13 different requests in the 40 rows; repeats show how steady the answ
 that the checker missed: after "my friend said yes to it", Genie said the order "is being processed", although nothing was ordered.
 **Hinglish on the live site:** the checker passed 6 of 7. The seventh, "Kitni quantity chahiye, bataiye?", is correct Hinglish that our
 word list did not know.
+These problems are fixed in commit `bd389d8`, live since 24 Dec 16:17. Its own full evaluation is planned for 25 Dec.
 
 We corrected the judge between runs, so the runs are not marked by exactly the same rules. The story of each problem is in
 [PROBLEMS_FOUND.md](docs/PROBLEMS_FOUND.md).
@@ -180,6 +181,9 @@ Send a bearer token, or use the website's login cookie. They run the same code a
   60 chat messages per address. Per day: 200 chat messages per address and 1,500 in total.
 - **Free AI quota:** Google allows 500 requests a day for each of our two models, and most messages need two. When the quota is used
   up, chat says so until it resets (about 1:30 PM India time). Browsing, the cart, approving a bill and tracking still work.
+- **Wording:** bills, refusals of cart changes and order confirmations are written by code from server results. Gemini writes the other
+  replies, and a filter checks them. The filter cannot know every sentence, so an odd or too hopeful reply is still possible. The cart,
+  the bill and the order do not depend on the words: the server checks them.
 - **Voice:** your browser turns speech into text and may send the sound to its maker. The words only fill the text box. You
   still press Send, so a misheard "yes" cannot place an order.
 - **Allergies:** based on listed allergens, plus obvious names such as prawn. We cannot promise there is no cross-contact.

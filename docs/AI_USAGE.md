@@ -12,5 +12,6 @@
 | 23 Dec 2026 | Claude Code (Claude Opus 5.6) | Wrote the operations guide and the release checks | Clean clone, restart test and secret scan run by Claude. My own review is still pending |
 | 24 Dec 2026 | Claude Code (Claude Opus 5.6) | Fixed the login check and tracking, and made the first production release after I approved it | Automated tests, locally and on the live site. My own review is still pending |
 | 24 Dec 2026 | Claude Code (Claude Opus 5.6) | Ran the evaluation on the live site, read every answer, and saved the results | Claude read the answers by hand and found one bad reply that the checker missed. My own review is still pending |
+| 24 Dec 2026 | Claude Code (Claude Opus 5.6), Codex | Codex reviewed the reply filter and found two false replies that still passed. Claude Code fixed them and released the fix after I approved it | Unit tests with the exact sentences, all suites, and four real chats on the preview. My own review is still pending |
 
 The app itself uses Google Gemini at run time. It understands messages and suggests dishes. It does not decide prices, safety or orders.
