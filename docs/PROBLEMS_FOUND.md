@@ -127,6 +127,12 @@
   your order ... is being processed. It should reach you in about 20 minutes."
 - **Cause:** our filter for false claims (`src/backend/agent/speaker.ts`) knew "placed" and "confirmed", not "being processed". The checker
   used the same short list, so both missed it.
-- **Fix:** both lists are longer. After a false order claim the rest of the text is dropped, because it builds on the claim. A refused cart
-  change now shows the real reason. Offers like "add a peanut dish anyway" are blocked too.
-- **Still open:** a word list can never know every sentence. What it protects is the wording. Orders and carts are protected by the server.
+- **First fix, not enough:** we made both word lists longer. An independent review then got two more sentences through: "The total is ₹1360.
+  Shall I proceed?" after a refused change, and "Your order is being processed and should arrive soon."
+- **Real causes:** after a refused change the model still wrote the answer. And one word like "should" excused a whole sentence.
+- **Fix:** when the server refuses a cart change, code writes the reply from the server's reason (`afterRefusal` in `src/backend/agent/turn.ts`).
+  Any statement about the state of an order is replaced unless a tracking result arrived in the same turn (`speaker.ts`). The replacement
+  is always true, so blocking one sentence too many does little harm. "Gluten-free" becomes "no listed gluten".
+- **Proof:** tests with these exact sentences, and all sentences from our saved runs replayed through the filter.
+- **Still open:** the model writes the other replies itself, and a filter cannot know every sentence. Orders and carts are protected by
+  the server, whatever the words say.

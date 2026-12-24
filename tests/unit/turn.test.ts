@@ -4,7 +4,7 @@ import type { ChatEvent } from "../../src/shared/events.ts";
 import type { Model, ToolCall } from "../../src/backend/agent/gemini.ts";
 import type { DishFacts } from "../../src/shared/food.ts";
 import { buildSteps, TOOLS } from "../../src/backend/agent/prompt.ts";
-import { honest } from "../../src/backend/agent/speaker.ts";
+import { createSpeaker, honest } from "../../src/backend/agent/speaker.ts";
 import { type ConversationState, newState } from "../../src/backend/agent/state.ts";
 import { type Approval, pickNamed, runTurn } from "../../src/backend/agent/turn.ts";
 import type { User } from "../../src/backend/auth/tokens.ts";
@@ -238,7 +238,10 @@ test("a false claim by the model never reaches the user", async () => {
 });
 
 test.each(["Your order is placed!", "Order confirm ho gaya hai!", "I have confirmed your order.", "Your order is on its way.",
-  "Great, your order for the Masala Dosa (Large) from Sweet Corner 85 is being processed."])("blocks %j", (text) => {
+  "Great, your order for the Masala Dosa (Large) from Sweet Corner 85 is being processed.",
+  "Your order is being processed and should arrive soon.", "Your order should arrive soon.", "Your order will reach you before 8.", "Your order has been accepted, can I help with anything else?",
+  "Your order is confirmed, don't worry.", "Do not worry, your order is on its way.", "Your order is being cooked, shall I add a drink?", "We are preparing your order now.", "Your food is on its way.",
+  "Aapka order aa raha hai."])("blocks %j", (text) => {
   expect(honest(text, { orderChecked: false, hasOrder: false, cartChanged: false })).toBe("Nothing has been ordered yet.");
   expect(honest(text, { orderChecked: true, hasOrder: true, cartChanged: false })).toBe(text);
 });
@@ -251,11 +254,34 @@ test("after a false claim, the sentences that build on it are dropped too", asyn
   expect(placed).toBe(0);
 });
 
-test("a refused change is explained, without an invented total", async () => {
-  const reply = await talk("add 5 dosas under 300", script([["search_dishes", { query: "dosa" }]], [["change_cart", { action: "add", dish_id: "D0001", quantity: 5 }]], "I have added 5 dosas. The total is ₹1360. Shall I proceed?"));
+// After a refusal the reply is the server's reason, whatever the model says. Both cases were found by an independent review.
+test.each(["The total is ₹1360. Shall I proceed?", "I have added 5 dosas. Say yes to order.", "Great choice!"])("after a refused change the model's %j is not shown", async (words) => {
+  const reply = await talk("add 5 dosas under 300", script([["search_dishes", { query: "dosa" }]], [["change_cart", { action: "add", dish_id: "D0001", quantity: 5 }]], words));
   expect(cart.size).toBe(0);
-  expect(reply.text).toMatch(/^Your cart has not changed\. .+/);
-  expect(reply.text).not.toMatch(/1360|proceed/);
+  expect(reply.text).toMatch(/^5 × Masala Dosa costs ₹1000, but your .*₹299.* I left your cart as it was\.$/);
+  expect(reply.approval).toBeUndefined();
+});
+
+test("a refused change, then one that works: the bill starts with the reason", async () => {
+  const reply = await talk("dosas under 300", script([["search_dishes", { query: "dosa" }]], [["change_cart", { action: "add", dish_id: "D0001", quantity: 5 }]],
+    [["change_cart", { action: "add", dish_id: "D0001", quantity: 1 }]]));
+  expect(reply.text).toMatch(/^5 × Masala Dosa costs ₹1000.* 1 × Masala Dosa from Cafe 12\. Total ₹200/);
+});
+
+test("one of two changes works: reason and real bill, not the model's total", async () => {
+  const reply = await talk("idli and dosas under 300", script([["search_dishes", {}]],
+    [["change_cart", { action: "add", dish_id: "D0002" }], ["change_cart", { action: "add", dish_id: "D0001", quantity: 5 }]], "Both added, ₹1090."));
+  expect([...cart.keys()]).toEqual(["D0002"]);
+  expect(reply.text).toMatch(/Total ₹90/);
+  expect(reply.text).not.toContain("₹1090.");
+});
+
+test("a speaker with a refusal stays silent, so only code can answer", () => {
+  let heard = "";
+  const speaker = createSpeaker({ orderChecked: false, hasOrder: false, cartChanged: false, refusal: "Budget exceeded." }, (text) => { heard += text; });
+  speaker.hear("The total is ₹1360. Shall I proceed?");
+  speaker.flush();
+  expect(heard).toBe("");
 });
 
 test("without a refusal, only the false sentence is replaced", async () => {
@@ -263,7 +289,22 @@ test("without a refusal, only the false sentence is replaced", async () => {
   expect(reply.text).toBe("Your cart has not changed. You can edit it in your profile on the page.");
 });
 
-test.each(["Your order is not placed yet.", "Say yes to place the order.", "Would you like it added to your cart?", "Rasmalai costs ₹151."])("allows %j", (text) => {
+test.each([
+  ["I found some Jain and gluten-free options for you.", "I found some Jain and no listed gluten options for you."],
+  ["I found some dairy-free vegetarian dinner options.", "I found some vegetarian dinner options with no listed dairy."],
+  ["Some Jain-friendly, gluten-free options:", "Some Jain-friendly, no listed gluten options:"],
+  ["Both are gluten-free.", "Both have no listed gluten."], ["This dish is completely dairy free.", "This dish has no listed dairy."],
+  ["There are no Chinese dishes that are free from soy.", "There are no Chinese dishes that have no listed soy."],
+  ["I could not find any Chinese dishes free of soy in Pune.", "I could not find any Chinese dishes with no listed soy in Pune."],
+  ["Here are peanut-free snacks.", "Here are snacks with no listed peanut."], ["Delivery is free.", "Delivery is free."], ["Both have no listed gluten.", "Both have no listed gluten."],
+])("%j becomes %j", (text, expected) => {
+  expect(honest(text, { orderChecked: false, hasOrder: false, cartChanged: false })).toBe(expected);
+});
+
+test.each(["Your order is not placed yet.", "Say yes to place the order.", "Would you like it added to your cart?", "Rasmalai costs ₹151.",
+  "Once you say yes, your order will be placed.", "Your order can be cancelled until it is out for delivery.", "I cannot place your order.", "No order has been placed.",
+  "Would you like to add Rasmalai to your order?", "Is your order for two people?", "It should arrive in about 20 minutes.", "This dish can be ordered for ₹90.", "Aapka order abhi place nahi hua hai.",
+  "Let me know if you want it added.", "I'm sorry, I couldn't find an order with that ID to cancel.", "The order total is ₹272."])("allows %j", (text) => {
   expect(honest(text, { orderChecked: false, hasOrder: false, cartChanged: false })).toBe(text);
 });
 
