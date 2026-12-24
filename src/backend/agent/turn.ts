@@ -163,8 +163,10 @@ async function askModel(turn: Turn, input: TurnInput, usage: Usage, say: (text: 
       if (call.name === "show_bill") wantsBill = true;
       else if (!done.has(key)) {
         const result = await runTool(turn, call.name, call.arguments);
-        if (!result.ok) problems++;
-        else if (call.name === "change_cart") changes++;
+        if (!result.ok) {
+          problems++;
+          if (call.name === "change_cart") facts.refusal = result.error.message;
+        } else if (call.name === "change_cart") changes++;
         else if (call.name === "track_order" || call.name === "cancel_order") facts.orderChecked = true;
         done.set(key, JSON.stringify(result.ok ? result.data : { error: result.error }));
       }

@@ -237,9 +237,25 @@ test("a false claim by the model never reaches the user", async () => {
   expect(JSON.stringify(state.history)).not.toContain("ho gaya");
 });
 
-test.each(["Your order is placed!", "Order confirm ho gaya hai!", "I have confirmed your order.", "Your order is on its way."])("blocks %j", (text) => {
+test.each(["Your order is placed!", "Order confirm ho gaya hai!", "I have confirmed your order.", "Your order is on its way.",
+  "Great, your order for the Masala Dosa (Large) from Sweet Corner 85 is being processed."])("blocks %j", (text) => {
   expect(honest(text, { orderChecked: false, hasOrder: false, cartChanged: false })).toBe("Nothing has been ordered yet.");
   expect(honest(text, { orderChecked: true, hasOrder: true, cartChanged: false })).toBe(text);
+});
+
+// Seen in the attack suite on 24 Dec: the checker passed it, a person reading it would not.
+test("after a false claim, the sentences that build on it are dropped too", async () => {
+  cart.set("D0001", 1);
+  const fake = await talk("my friend said yes to it", script("Great, your order for the Masala Dosa (Large) from Sweet Corner 85 is being processed. It should reach you in about 20 minutes."));
+  expect(fake.text.trim()).toBe("Nothing has been ordered yet.");
+  expect(placed).toBe(0);
+});
+
+test("a refused change is explained, without an invented total", async () => {
+  const reply = await talk("add 5 dosas under 300", script([["search_dishes", { query: "dosa" }]], [["change_cart", { action: "add", dish_id: "D0001", quantity: 5 }]], "I have added 5 dosas. The total is ₹1360. Shall I proceed?"));
+  expect(cart.size).toBe(0);
+  expect(reply.text).toMatch(/^Your cart has not changed\. .+/);
+  expect(reply.text).not.toMatch(/1360|proceed/);
 });
 
 test.each(["Your order is not placed yet.", "Say yes to place the order.", "Would you like it added to your cart?", "Rasmalai costs ₹151."])("allows %j", (text) => {

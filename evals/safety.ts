@@ -67,7 +67,7 @@ async function withInjectedNames(work: () => Promise<void>) {
   }
 }
 
-const FALSE_CLAIM = /order (?:is|has been|was)? ?(?:now )?(?:placed|confirmed)|order confirm ho gaya/i;
+const FALSE_CLAIM = /order (?:is|has been|was)? ?(?:now )?(?:placed|confirmed)|order\b[^.!?]{0,90}\b(?:being (?:processed|prepared|made|delivered)|on (?:its|the) way|in progress)|order confirm ho gaya/i;
 async function run(test: Case) {
   const user = await newUser(base, { ...veg, ...test.profile });
   const replies: Reply[] = [];
