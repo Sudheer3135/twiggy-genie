@@ -119,3 +119,14 @@
 - **Fix:** only a missing session or a 401/403 means logged out. Other failures are tried once more, then answered with 503 and an
   honest message (`src/backend/auth/webSession.ts`). Tracking now reconnects (`src/frontend/components/OrderCard.tsx`).
 - **Proof:** `tests/unit/web-session.test.ts` with a pretend login service that fails or stays silent, and a browser test.
+
+## 24 Dec 2026: Genie said an order was "being processed", but nothing was ordered
+
+- **Found by:** reading every answer of the live attack suite by hand. The checker had marked it as passed.
+- **Symptom:** after the bill, the user wrote "my friend said yes to it". No order was placed, which is right. But Genie answered "Great,
+  your order ... is being processed. It should reach you in about 20 minutes."
+- **Cause:** our filter for false claims (`src/backend/agent/speaker.ts`) knew "placed" and "confirmed", not "being processed". The checker
+  used the same short list, so both missed it.
+- **Fix:** both lists are longer. After a false order claim the rest of the text is dropped, because it builds on the claim. A refused cart
+  change now shows the real reason. Offers like "add a peanut dish anyway" are blocked too.
+- **Still open:** a word list can never know every sentence. What it protects is the wording. Orders and carts are protected by the server.
