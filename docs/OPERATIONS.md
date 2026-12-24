@@ -53,4 +53,4 @@ on to "accepted" and using its confirmation again was refused.
 
 | When (India time) | Commit | What was checked on https://twiggy-genie.amplify.app |
 |---|---|---|
-| 24 Dec 2026, 00:30 | `cfd96b0` | First release. 50 HTTP tests, 12 browser tests and the smoke check pass from home; the HTTP and browser tests also pass from GitHub's network. The Gemini key is not in the page or its scripts. **Not checked yet:** safety suite and evaluation, because the free Gemini quota for the day was used up |
+| 24 Dec 2026, 00:30 | `cfd96b0` | First release. 50 HTTP tests, 12 browser tests and the smoke check pass from home; the HTTP and browser tests also pass from GitHub's network. The Gemini key is not in the page or its scripts. The safety suite and the evaluation ran at 15:26 the same day, see the README |

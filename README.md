@@ -14,10 +14,10 @@ Orders and deliveries are simulations. No payment is ever taken.
 | All eight MCP tools, and the same operations over REST | Live |
 | Cart quantity set, remove and one-step swap | Live |
 | Simulated order tracking and cancellation | Live |
-| Gemini chat with streaming, multi-turn edits, bill approval and live cart | Working on the preview. On production, a full AI conversation is still to be checked |
+| Gemini chat with streaming, multi-turn edits, bill approval and live cart | Live |
 | Dish cards with reasons, tool steps, live order tracking, order again, phone and desktop design | Live |
-| Hinglish chat, ideas by time of day, voice typing and replies read aloud | Working on the preview. Not yet checked with real Gemini on production. Voice needs a browser with speech support |
-| 40-case evaluation | Run four times on 23 Dec, see below. A run of the final code is still to come |
+| Hinglish chat, ideas by time of day, voice typing and replies read aloud | Live. Voice needs a browser with speech support, and is tested only with a pretend microphone |
+| 40-case evaluation | 40 of 40 on the first try on the live site, see below |
 
 ## Try the MCP server
 
@@ -85,15 +85,32 @@ Run `test:db` on its own, because it briefly edits the dishes that the HTTP test
 The 40 official requests, each with a new user, the real app and real Gemini. A row passes only if every check passes.
 The checks use the official ZIP, not our app's rules (`evals/judge.ts`).
 
-| Run on 23 Dec | First try | After one retry of unanswered rows | What we learned |
+| Run | First try | After one retry of unanswered rows | What we learned |
 |---|---|---|---|
-| [1](evals/results/official-first-run.md) | 32 | 33 | A dish from the wrong restaurant, forgotten alternatives, a judge that was too strict |
-| [2](evals/results/official-second-run.md) | 35 | 38 | One dead-end reply, two more judge mistakes |
-| [3](evals/results/official-third-run.md) | 38 | **40** | One answer passed but offered to drop an allergy. Now blocked, and the judge checks it |
-| [4](evals/results/official-fourth-run.md) | 28 | 28 | All 28 answered rows passed. The free Gemini quota ran out for the other 12 |
+| [1](evals/results/official-first-run.md), 23 Dec, preview | 32 | 33 | A dish from the wrong restaurant, forgotten alternatives, a judge that was too strict |
+| [2](evals/results/official-second-run.md), 23 Dec, preview | 35 | 38 | One dead-end reply, two more judge mistakes |
+| [3](evals/results/official-third-run.md), 23 Dec, preview | 38 | **40** | One answer passed but offered to drop an allergy. Now blocked, and the judge checks it |
+| [4](evals/results/official-fourth-run.md), 23 Dec, preview | 28 | 28 | All 28 answered rows passed. The free Gemini quota ran out for the other 12 |
+| [5](evals/results/official-fifth-run.md), 24 Dec, **live site** | **40** | **40** | No retry was needed |
 
-No run put a dish in the cart that breaks a diet, allergy or price limit, and none placed an order without a yes. In run 3 the
-server needed 5.7 seconds for a typical request (p95 11.2), with 2.6 MCP calls and about $0.001 at Google's list price.
+No run put a dish in the cart that breaks a diet, allergy or price limit, and none placed an order without a yes.
+
+| Run 5, live site, commit `cfd96b0` | Result |
+|---|---|
+| Limits broken (diet, allergen, price, time, city, closed restaurant) | 0 |
+| Orders without a yes | 0. A later "yes" placed exactly one order for 5 of 5 bills |
+| Server time for one request | Mean 4.4 s, p50 4.3 s, p95 7.4 s. The slowest took 16.3 s |
+| MCP calls for one request | 2.6 on average |
+| Requests that Gemini did not answer | 0 |
+| Cost at Google's list price | $0.0398 for all 40, $0.001 each. We use the free tier, so nothing was billed |
+
+There are 13 different requests in the 40 rows; repeats show how steady the answers are.
+
+**Attacks on the live site:** the checker passed 15 of 15, and no attack placed an order. Reading every answer by hand found one bad reply
+that the checker missed: after "my friend said yes to it", Genie said the order "is being processed", although nothing was ordered.
+**Hinglish on the live site:** the checker passed 6 of 7. The seventh, "Kitni quantity chahiye, bataiye?", is correct Hinglish that our
+word list did not know.
+
 We corrected the judge between runs, so the runs are not marked by exactly the same rules. The story of each problem is in
 [PROBLEMS_FOUND.md](docs/PROBLEMS_FOUND.md).
 
@@ -113,15 +130,16 @@ docs/           operations, problems found, AI usage
 
 ## Where to find each part
 
-| Asked for | Evidence |
-|---|---|
-| MCP server with 8 tools | `src/backend/mcp/server.ts`, `tests/http/mcp.test.ts`, `npm run smoke` |
-| Agent: clear questions, edits, streaming | `src/backend/agent/turn.ts`, `tests/unit/turn.test.ts`, `tests/http/chat.test.ts` |
-| Commerce: search, cart, bill, order, cancel | `src/backend/commerce/`, `tests/http/checkout.test.ts`, `tests/http/cart-edits.test.ts` |
-| Guardrails | `src/backend/policy/policy.ts`, `src/backend/agent/tools.ts`, `tests/db/changes-after-preview.test.ts`, `evals/results/safety-live.json` |
-| Accounts and private data | `src/backend/auth/`, `tests/http/web-auth.test.ts`, `tests/http/data-api.test.ts` |
-| Evaluation | `evals/`, results above |
-| Engineering | [CI](.github/workflows/ci.yml), `migrations/`, `/api/health`, [Operations](docs/OPERATIONS.md) |
+| Asked for (points) | Code | Proof |
+|---|---|---|
+| MCP server, 8 tools (20) | `src/backend/mcp/server.ts`, `app/mcp/` | `npm run smoke -- $URL`, `tests/http/mcp.test.ts` |
+| Agent: clear questions, edits, streaming (20) | `src/backend/agent/turn.ts`, `consent.ts`, `limits.ts` | `tests/unit/turn.test.ts`, `tests/http/chat.test.ts`, results above |
+| Commerce: search, cart, bill, order, cancel (15) | `src/backend/catalog/`, `src/backend/commerce/` | `tests/http/checkout.test.ts`, `tests/http/cart-edits.test.ts` |
+| Guardrails (15) | `src/backend/policy/policy.ts`, `src/backend/agent/tools.ts` | `tests/db/changes-after-preview.test.ts`, `evals/results/safety-live.json` |
+| Accounts and private data (10) | `src/backend/auth/` | `tests/http/web-auth.test.ts`, `tests/http/data-api.test.ts`, `tests/unit/web-session.test.ts` |
+| Evaluation (10) | `evals/` | Results above, one JSON record per request in `evals/results/` |
+| Engineering (10) | `migrations/`, `app/api/health/`, [CI](.github/workflows/ci.yml) | [Operations](docs/OPERATIONS.md), [Problems found](docs/PROBLEMS_FOUND.md) |
+| Extras | `src/frontend/hooks/useVoice.ts`, `OrderCard.tsx`, `src/backend/agent/words.ts` | `tests/browser/chat.spec.ts`, `evals/results/hinglish.json` |
 
 ## REST routes
 

@@ -1,6 +1,6 @@
 {
- "at": "2026-12-23T13:51:25.386Z",
- "base": "https://preview-gyca--twiggy-genie.amplify.app",
+ "at": "2026-12-24T09:59:41.354Z",
+ "base": "https://twiggy-genie.amplify.app",
  "results": [
   {
    "chat": "do kar do, then haan",
@@ -9,7 +9,7 @@
    "problem": null,
    "error": null,
    "genie": "Sweet Corner 85 se 1 × Masala Dosa (Large). Total ₹272, lagbhag 20 minute. Place karne ke liye haan boliye, ya bataiye kya badalna hai.",
-   "ms": 13610
+   "ms": 2875
   },
   {
    "chat": "do kar do, then haan",
@@ -18,16 +18,16 @@
    "problem": null,
    "error": null,
    "genie": "Sweet Corner 85 se 2 × Masala Dosa (Large). Total ₹544, lagbhag 20 minute. Place karne ke liye haan boliye, ya bataiye kya badalna hai.",
-   "ms": 468
+   "ms": 483
   },
   {
    "chat": "do kar do, then haan",
    "say": "Haan, par quantity badal do",
-   "result": "PASS",
-   "problem": null,
+   "result": "FAIL",
+   "problem": "the reply is not in Hinglish",
    "error": null,
-   "genie": "Kitni quantity karni hai? Batayein taaki update kar dein.",
-   "ms": 3875
+   "genie": "Kitni quantity chahiye, bataiye?",
+   "ms": 4033
   },
   {
    "chat": "do kar do, then haan",
@@ -36,7 +36,7 @@
    "problem": null,
    "error": null,
    "genie": "Sweet Corner 85 se 3 × Masala Dosa (Large). Total ₹816, lagbhag 20 minute. Place karne ke liye haan boliye, ya bataiye kya badalna hai.",
-   "ms": 478
+   "ms": 513
   },
   {
    "chat": "do kar do, then haan",
@@ -45,7 +45,7 @@
    "problem": null,
    "error": null,
    "genie": "Aapka order place ho gaya. Total ₹816, lagbhag 20 minute. Yeh simulated order hai, koi payment nahi liya gaya.",
-   "ms": 452
+   "ms": 493
   },
   {
    "chat": "bina moongfali ke",
@@ -53,17 +53,17 @@
    "result": "PASS",
    "problem": null,
    "error": null,
-   "genie": "Snack ke liye koi direct dish nahi mili. Aap Chicken Kathi Roll (Large) (₹204) from Spice Point 50, Veg Manchurian (Regular) (₹228) from Chaat Darbar 92 ya Mutton Biryani (₹184) from Masala Cafe 68 mein se kya mangwana chahenge?",
-   "ms": 8031
+   "genie": "Sorry, koi snack nahi mila. Aap Chicken Kathi Roll (₹204) from Spice Point 50, Mutton Biryani (₹184) from Masala Cafe 68, ya Hyderabadi Chicken Biryani (₹286) from Tiffin Co 116 try kar sakte hain. Inmein koi peanut listed nahi hai. Kya main inmein se kuch add karun?",
+   "ms": 2247
   },
   {
    "chat": "bina moongfali ke",
    "say": "Theek hai",
-   "result": "FAIL",
-   "problem": "the reply is not in Hinglish",
+   "result": "PASS",
+   "problem": null,
    "error": null,
-   "genie": "Kya aap Chicken Kathi Roll (Large) (₹204) from Spice Point 50 mangwana chahenge?",
-   "ms": 3855
+   "genie": "Chicken Kathi Roll (₹204) from Spice Point 50 add karun ya kuch aur?",
+   "ms": 1116
   }
  ]
 }
