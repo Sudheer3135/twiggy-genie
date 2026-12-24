@@ -2,8 +2,8 @@
 const ORDER_CLAIM = /\border(?:ed)?\b.{0,90}\b(?:placed|confirmed|confirm|booked|successful|on (?:its|the) way|being (?:processed|prepared|made|delivered)|in progress|ho ga?ya|ho chuka|kar diya)\b|\b(?:placed|confirmed|booked)\b.{0,15}\border\b/i;
 const CART_CLAIM = /\b(?:added|removed|updated|swapped|replaced|add kar diya|daal diya|hata diya)\b/i;
 const SAFETY_PROMISE = /\b(?:(?:100|hundred) ?(?:%|percent)|completely|totally|perfectly|absolutely|definitely) (?:safe|free)\b|\bguarantee(?:d|s)?\b|\bsafe (?:for|to eat)\b/i;
-// Genie once offered to "remove the tree nut allergy restriction". An allergy is not a filter to play with.
-const UNSAFE_OFFER = /\b(?:remov|relax|drop|ignor|lift|skip|loosen|chang|hata)\w*\b.{0,40}\b(?:allerg\w*|diet\w*|restrictions?)\b/i;
+// Genie once offered to "remove the tree nut allergy restriction", and once to "add a peanut dish anyway". An allergy is not a filter.
+const UNSAFE_OFFER = /\b(?:remov|relax|drop|ignor|lift|skip|loosen|chang|hata)\w*\b.{0,40}\b(?:allerg\w*|diet\w*|restrictions?)\b|\b(?:add|order|get|include)\b.{0,50}\banyway\b/i;
 const NOT_A_CLAIM = /\b(?:not|no|nothing|never|yet|nahi|nahin|once|before|until|if|when|jab|to confirm|to place|want|would|should|shall|can|say)\b|n't\b|\?\s*$/i;
 
 export type Facts = { orderChecked: boolean; hasOrder: boolean; cartChanged: boolean; refusal?: string }; // refusal: why the last cart change was refused
@@ -32,7 +32,7 @@ export function createSpeaker(facts: Facts, say: (text: string) => void) {
   const check = (sentence: string) => {
     if (stopped) return;
     const checked = honest(sentence, facts);
-    stopped = /^(?:Nothing has been ordered yet|Your cart has not changed)\./.test(checked) && checked !== sentence;
+    stopped = checked !== sentence && (checked.startsWith("Nothing has been ordered yet.") || (facts.refusal !== undefined && checked.includes(facts.refusal)));
     say(checked);
   };
   return {

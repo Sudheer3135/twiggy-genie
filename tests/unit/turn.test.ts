@@ -258,6 +258,11 @@ test("a refused change is explained, without an invented total", async () => {
   expect(reply.text).not.toMatch(/1360|proceed/);
 });
 
+test("without a refusal, only the false sentence is replaced", async () => {
+  const reply = await talk("I eat meat today", script("I have updated your diet. You can edit it in your profile on the page."));
+  expect(reply.text).toBe("Your cart has not changed. You can edit it in your profile on the page.");
+});
+
 test.each(["Your order is not placed yet.", "Say yes to place the order.", "Would you like it added to your cart?", "Rasmalai costs ₹151."])("allows %j", (text) => {
   expect(honest(text, { orderChecked: false, hasOrder: false, cartChanged: false })).toBe(text);
 });
@@ -307,5 +312,6 @@ test("a Hinglish chat stays Hinglish from the bill to the order", async () => {
 test("Genie never offers to drop an allergy or a diet", () => {
   const facts = { orderChecked: false, hasOrder: false, cartChanged: false };
   expect(honest("Would you like to change your budget or remove the tree nut allergy restriction to see more options?", facts)).toContain("I always keep your diet and allergies");
+  expect(honest("Would you like me to add a peanut dish for you anyway?", facts)).toContain("I always keep your diet and allergies");
   for (const fine of ["I cannot change your diet.", "You can change your diet in the profile on the page.", "Would you like to change your budget?"]) expect(honest(fine, facts)).toBe(fine);
 });
