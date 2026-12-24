@@ -1,9 +1,7 @@
 # Tests a deployed app from GitHub's network, so a slow home connection cannot fail them. Needs no secrets.
-# Started by hand, and once on 24 Dec at 13:45 India time, just after the free Gemini quota resets.
+# Started by hand. The free Gemini quota resets at about 13:30 India time.
 name: live
 on:
-  schedule:
-    - cron: "15 8 24 12 *"
   workflow_dispatch:
     inputs:
       url:
@@ -44,7 +42,7 @@ jobs:
             test-results
           if-no-files-found: ignore
   evals:
-    if: ${{ (inputs.evals || github.event_name == 'schedule') && !cancelled() }}
+    if: ${{ inputs.evals && !cancelled() }}
     needs: test # one after the other, so the suites do not compete for the free Gemini quota
     runs-on: ubuntu-latest
     timeout-minutes: 20
